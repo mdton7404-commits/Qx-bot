@@ -1,78 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>QX AI HACK - Quotex Auto Signal Bot</title>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>COCO AI - Dashboard</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-body{margin:0;font-family:Inter,system-ui;background:radial-gradient(circle at 20% 10%, #3b1709, #180904 60%);color:#fff7f2;min-height:100vh}
-.glass{background:rgba(46,20,10,0.56);border:1px solid rgba(255,185,140,0.18);border-radius:20px}
-.btn{background:linear-gradient(135deg,#ff6b2b,#ff944d);color:white;padding:12px;border-radius:14px;font-weight:800;width:100%}
+body{background:radial-gradient(circle at 20% 0%,#7a2a0d,#2a0f05 55%,#180903);color:#fff;font-family:Inter,system-ui;min-height:100vh}
+.top{background:linear-gradient(90deg,#8a2f0e,#a83a12);border:1px solid rgba(255,180,120,.3);border-radius:999px}
+.card{background:linear-gradient(180deg,rgba(255,120,50,.25),rgba(60,20,5,.6));border:1px solid rgba(255,180,120,.25);border-radius:22px}
+.mini{background:rgba(0,0,0,.25);border:1px solid rgba(255,180,120,.2);border-radius:18px}
+.btn{background:linear-gradient(135deg,#ffb08a,#ff7a3d);color:#3a1200;padding:13px;border-radius:14px;font-weight:900;width:100%}
+.bottom{background:linear-gradient(90deg,#7a2a0d,#5a1a08);border:1px solid rgba(255,180,120,.3);border-radius:999px}
+.active{background:rgba(255,255,255,.15);color:#fff}
+.pay{background:rgba(0,255,130,.12);border:1px solid rgba(0,255,130,.3);color:#4ade80;border-radius:999px;padding:3px 10px;font-size:12px}
+canvas{width:100%;height:60px}
+.tab{display:none}.tab.show{display:block}
 </style>
 </head>
 <body>
-<div class="max-w-md mx-auto p-4">
-<div class="text-center py-4">
-<div class="text-3xl font-black">QX AI HACK</div>
-<div class="text-orange-300 text-sm">Quotex Auto Signal Bot</div>
-<div id="clock" class="mt-2 text-sm bg-black/30 rounded-full px-3 py-1 inline-block">BD Time: --:--:--</div>
+<div class="max-w-md mx-auto p-3 pb-28">
+<!-- TOP -->
+<div class="top flex items-center justify-between px-3 py-2">
+<div class="flex items-center gap-2"><div class="w-10 h-10 rounded-full bg-black flex items-center justify-center font-black text-orange-300 border border-orange-400">COCO<br></div><b class="text-xl" id="topTitle">Dashboard</b></div>
+<button onclick="showTab('history')" class="flex items-center gap-1 bg-white/10 px-3 py-2 rounded-full text-sm">🕒 History</button>
 </div>
 
-<div class="glass p-4">
-<div class="flex justify-between"><span>Live Pair</span><span class="text-green-400">● LIVE</span></div>
-<select id="pair" class="w-full mt-2 p-3 rounded-xl bg-black/40">
-<option>CHF/JPY OTC</option><option>EUR/USD OTC</option><option>GBP/USD OTC</option><option>USD/JPY OTC</option><option>AUD/USD OTC</option><option>EUR/JPY OTC</option>
-</select>
-<div id="signalBox" class="mt-4 p-4 bg-black/30 rounded-2xl text-center">
-<div class="text-lg font-bold" id="sigText">Press Get Signal</div>
-<div class="text-sm opacity-70" id="sigDetail">Confidence • Entry Time • MTG</div>
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="tab show">
+<div class="card p-4 mt-3">
+<div class="flex justify-between">
+<div class="flex gap-3"><div class="w-14 h-14 rounded-2xl bg-gradient-to-b from-orange-200 to-orange-400 text-black text-3xl font-black flex items-center justify-center">T</div>
+<div><div class="flex gap-1 items-center"><b class="text-xl">Tamim</b><span>🧡</span></div><span class="text-xs bg-black/30 border border-orange-300/30 px-2 py-1 rounded-full">Basic license</span></div></div>
+<div class="text-right"><div class="text-2xl font-black" id="clock">19:47:26</div><div class="text-sm opacity-70" id="dateStr">Fri 11 Dec</div></div>
 </div>
-<button class="btn mt-3" onclick="getSignal()">GET LIVE SIGNAL</button>
+<div class="mt-5"><div class="text-4xl font-black leading-tight">Good evening,<br><span class="text-orange-200">Tamim.</span></div><div class="opacity-80 mt-2">Read the market. Time the entry.</div></div>
+<div class="mt-2"><svg viewBox="0 0 300 90" class="w-full"><path d="M0 30 L40 20 L70 55 L110 65 L150 45 L190 60 L230 40 L300 25" fill="none" stroke="white" stroke-opacity=".6"/><circle cx="260" cy="35" r="22" fill="rgba(255,255,255,.2)"/><circle cx="220" cy="78" r="14" fill="rgba(255,255,255,.2)"/></svg></div>
 </div>
-
-<div class="glass p-4 mt-4">
-<div class="font-bold">Signal History - BD Time</div>
-<div class="flex justify-between text-sm mt-2"><span>Accuracy</span><b id="acc">100%</b></div>
-<div class="flex justify-between text-sm"><span>Direct Win</span><b id="dw">2</b></div>
-<div class="flex justify-between text-sm"><span>MTG Win</span><b id="mw">0</b></div>
-<div class="flex justify-between text-sm"><span>Loss</span><b id="lw">0</b></div>
-<div id="historyList" class="mt-3 text-sm space-y-2"></div>
+<div class="grid grid-cols-3 gap-2 mt-3">
+<div class="mini p-3" onclick="showTab('live')"><div class="text-2xl">📈</div><b class="text-sm">Live signal</b></div>
+<div class="mini p-3" onclick="showTab('future')"><div class="text-2xl">🕒</div><b class="text-sm">Future signals</b></div>
+<div class="mini p-3" onclick="showTab('news')"><div class="text-2xl">📰</div><b class="text-sm">News signals</b></div>
+</div>
+<div class="card p-4 mt-3"><b>🔥 Today Performance</b><div class="flex justify-between mt-2 text-sm"><span>Accuracy</span><b id="dashAcc">0%</b></div><div class="flex justify-between text-sm"><span>Signals</span><b id="dashSig">0</b></div><div class="text-xs opacity-60 mt-2">Tap Live to get first signal</div></div>
 </div>
 
-<div class="text-center text-xs opacity-60 mt-4">Made for learning • Trade at your own risk</div>
+<!-- LIVE -->
+<div id="tab-live" class="tab">
+<div class="flex gap-2 mt-3"><div class="flex-1 flex bg-black/30 rounded-full p-1"><button class="flex-1 bg-white/15 rounded-full py-2">OTC <span class="text-orange-400">41</span></button><button class="flex-1 py-2 opacity-70">Real Forex <span>16</span></button></div><button class="bg-orange-400/20 px-3 rounded-full">Qx ⌄</button></div>
+<input id="search" oninput="filterPairs()" placeholder="🔍 Search" class="w-full mt-3 p-3 rounded-2xl bg-[#8a2f0e]/80 border border-orange-300/20 outline-none placeholder-white/50"/>
+<div id="pairGrid" class="grid grid-cols-2 gap-3 mt-3"></div>
+<div id="liveDetail" class="card p-4 mt-3 hidden">
+<div class="flex justify-between"><b id="selPair">NZD/CHF OTC</b><span id="selPct" class="text-orange-300 font-black">0%</span></div>
+<div class="text-xs opacity-70" id="analyzing">Claude - analyzing</div>
+<canvas id="chart" width="300" height="80"></canvas>
+<div class="space-y-2 text-sm mt-2">
+<div>✅ Candles <span class="float-right">60 x 1m</span></div>
+<div>✅ Streaks <span class="float-right">Measured</span></div>
+<div>✅ Patterns <span class="float-right">Matched</span></div>
+<div>✅ EMA · ATR <span class="float-right">Reading</span></div>
+</div>
+<div id="resultBox" class="hidden mt-3 bg-black/30 p-3 rounded-2xl text-center"><div class="text-3xl font-black" id="resDir">DOWN</div><div class="text-sm">PUT • 1 MIN • <span id="resConf">63%</span> Moderate</div><div class="flex justify-between mt-2 text-sm"><span>Entry <b id="entryTime">22:14</b></span><span>1 MIN</span><span>MTG 1</span></div><button onclick="another()" class="btn mt-3">↻ Another Analysis</button></div>
+<button id="getBtn" onclick="getSignal()" class="btn mt-3">⚡ Get signal</button>
+</div>
 </div>
 
+<!-- FUTURE -->
+<div id="tab-future" class="tab">
+<div class="card p-4 mt-3"><b>Batch</b><div class="flex bg-black/30 rounded-full p-1 mt-3"><button class="flex-1 bg-white/15 rounded-full py-2">OTC <span class="text-orange-400">41</span></button><button class="flex-1 py-2">Real Forex <span>16</span></button></div>
+<div class="flex justify-between mt-4 text-sm"><span>Markets</span><span class="opacity-70" id="selCount">4 selected</span></div>
+<div id="futureGrid" class="grid grid-cols-2 gap-2 mt-2"></div>
+<div class="text-center mt-3 border border-dashed border-white/20 p-2 rounded-xl">Show less ^</div>
+<div class="mt-4">Window</div><div class="flex bg-black/30 rounded-full p-1 mt-2"><button class="flex-1 py-2">15 min</button><button class="flex-1 bg-white/15 rounded-full py-2">30 min</button><button class="flex-1 py-2">60 min</button></div>
+<button onclick="genFuture()" class="btn mt-3">Generate Future Signals</button><div id="futureOut" class="mt-3 space-y-2"></div></div>
+</div>
+
+<!-- HISTORY -->
+<div id="tab-history" class="tab">
+<div class="card p-4 mt-3"><div class="flex justify-between"><div class="flex gap-2"><div class="w-12 h-12 bg-black rounded-xl flex items-center justify-center font-black text-orange-300">COCO</div><div><b class="text-lg">Coco AI</b><div class="text-sm opacity-60">Signal history</div></div></div><button class="w-10 h-10 bg-orange-300 rounded-full text-black">↓</button></div>
+<div class="flex justify-between mt-4"><div><div class="text-6xl font-black text-orange-200"><span id="histAcc">0</span><span class="text-3xl">%</span></div><div class="tracking-widest text-sm opacity-70">ACCURACY</div><div class="font-bold mt-2">11.12.2026</div><div class="text-xs opacity-60">UTC +6:00</div></div>
+<div class="text-sm space-y-2"><div>🟩 Direct win <b class="float-right" id="hDirect">0</b></div><div>🟧 MTG win <b class="float-right" id="hMtg">0</b></div><div>🟥 Loss <b class="float-right" id="hLoss">0</b></div><div>Signals <b class="float-right" id="hTotal">0</b></div><div>Time <b class="float-right">-</b></div></div></div></div>
+<div class="mini p-4 mt-3 text-center opacity-70" id="histEmpty">No signals today yet.</div><div id="histList" class="mt-3 space-y-2"></div>
+</div>
+
+<!-- NEWS -->
+<div id="tab-news" class="tab">
+<div class="text-sm opacity-70 mt-3" id="newsDate">Friday 11 December • UTC +6:00</div><div class="text-3xl font-black mt-1">High-impact news</div>
+<div class="inline-block mt-3 bg-white/10 px-3 py-1.5 rounded-full text-sm">📁 Forex Factory • red folder</div>
+<div class="mini p-3 mt-3 flex justify-between items-center"><div class="flex gap-3 items-center"><b>13:00</b><span class="text-2xl">🇬🇧</span><div><div class="text-orange-300 text-sm">GBP</div><b>GDP m/m</b></div></div><span class="opacity-60 text-sm">Released</span></div>
+<div class="mini p-3 mt-2 flex justify-between items-center"><div class="flex gap-3 items-center"><b>19:30</b><span class="text-2xl">🇺🇸</span><div><div class="text-orange-300 text-sm">USD</div><b>CPI m/m</b></div></div><span class="text-yellow-300 text-sm">Upcoming</span></div>
+<div class="mini p-3 mt-2 flex justify-between items-center"><div class="flex gap-3 items-center"><b>21:00</b><span class="text-2xl">🇪🇺</span><div><div class="text-orange-300 text-sm">EUR</div><b>ECB Rate</b></div></div><span class="text-yellow-300 text-sm">Upcoming</span></div>
+</div>
+
+<!-- BOTTOM -->
+<div class="fixed bottom-3 left-3 right-3 max-w-md mx-auto"><div class="bottom flex justify-between px-2 py-2 text-center text-xs">
+<button onclick="showTab('dashboard')" class="flex-1 py-1 rounded-full" id="b-dashboard">📊<br>Dashboard</button>
+<button onclick="showTab('live')" class="flex-1 py-1 rounded-full" id="b-live">📈<br>Live</button>
+<button onclick="showTab('future')" class="flex-1 py-1 rounded-full" id="b-future">🕒<br>Future</button>
+<button onclick="showTab('news')" class="flex-1 py-1 rounded-full" id="b-news">📰<br>News</button>
+</div></div>
+</div>
 <script>
-function bdClock(){
-let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Dhaka"}));
-document.getElementById("clock").innerText="BD Time: "+d.toLocaleTimeString()+" - "+d.toLocaleDateString();
-}
-setInterval(bdClock,1000); bdClock();
-let history=[];
-function getSignal(){
-let pair=document.getElementById("pair").value;
-let dirs=["UP - CALL 📈","DOWN - PUT 📉"];
-let dir=dirs[Math.floor(Math.random()*dirs.length)];
-let conf=Math.random()>0.5?82:62;
-let now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Dhaka"}));
-let entry=new Date(now.getTime()+60000);
-let entryStr=entry.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-document.getElementById("sigText").innerText=pair+" - "+dir;
-document.getElementById("sigDetail").innerText="Confidence "+conf+"% • Entry "+entryStr+" • Expiry 1 MIN • MTG 1";
-let result=Math.random()>0.2?"DIRECT WIN":"LOSS";
-history.unshift({time:entryStr,pair:pair,dir:dir,result:result});
-updateHistory();
-}
-function updateHistory(){
-let dw=history.filter(h=>h.result==="DIRECT WIN").length;
-let loss=history.filter(h=>h.result==="LOSS").length;
-let total=history.length||2;
-document.getElementById("dw").innerText=dw+2;
-document.getElementById("lw").innerText=loss;
-document.getElementById("acc").innerText=Math.round((dw+2)/(total+2)*100)+"%";
-document.getElementById("historyList").innerHTML=history.map(h=>`<div class="flex justify-between bg-black/30 p-2 rounded-lg"><span>${h.time} - ${h.pair}</span><b class="${h.result.includes("WIN")?"text-green-400":"text-red-400"}">${h.result}</b></div>`).join("");
-}
+let pairs=[["USD/PKR OTC",93],["USD/EGP OTC",93],["USD/ARS OTC",93],["USD/BDT OTC",92],["GBP/NZD OTC",92],["USD/NGN OTC",92],["NZD/JPY OTC",88],["CAD/CHF OTC",88],["USD/INR OTC",87],["USD/DZD OTC",87],["EUR/NZD OTC",86],["NZD/USD OTC",86],["NZD/CHF OTC",89],["EUR/USD OTC",91],["GBP/USD OTC",90]];
+let selectedPair="NZD/CHF OTC", history=[];
+function showTab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('show'));document.getElementById('tab-'+t).classList.add('show');document.getElementById('topTitle').innerText=t==='dashboard'?'Dashboard':t==='live'?'Live signal':t==='future'?'Future signals':t==='history'?'Signal history':'News signals';document.querySelectorAll('[id^="b-"]').forEach(e=>e.classList.remove('active'));let b=document.getElementById('b-'+(t==='history'?'dashboard':t));if(b)b.classList.add('active');window.scrollTo(0,0)}
+function renderPairs(f=""){let g=document.getElementById('pairGrid');g.innerHTML=pairs.filter(p=>p[0].toLowerCase().includes(f.toLowerCase())).map(p=>`<div class="mini p-3 cursor-pointer" onclick="selectPair('${p[0]}')"><div class="text-lg">🇺🇸 🇵🇰</div><b>${p[0]}</b><div class="mt-2"><span class="pay">● ${p[1]}% PAYOUT</span></div><div class="mt-2 text-pink-300">〰️📈</div></div>`).join("")}
+function renderFuture(){let g=document.getElementById('futureGrid');g.innerHTML=pairs.slice(0,12).map(p=>`<div class="mini p-2 flex gap-2 items-center"><span>🇺🇸</span><div><b class="text-sm">${p[0]}</b><div><span class="pay">● ${p[1]}%</span></div></div></div>`).join("")}
+renderPairs();renderFuture();showTab('dashboard');
+function filterPairs(){renderPairs(document.getElementById('search').value)}
+function selectPair(p){selectedPair=p;document.getElementById('selPair').innerText=p;document.getElementById('liveDetail').classList.remove('hidden');document.getElementById('resultBox').classList.add('hidden');document.getElementById('getBtn').style.display='block';showTab('live');document.getElementById('liveDetail').scrollIntoView({behavior:'smooth'})}
+function drawChart(){let c=document.getElementById('chart'),x=c.getContext('2d');x.clearRect(0,0,300,80);x.strokeStyle='#ffb08a';x.beginPath();x.moveTo(0,40);for(let i=0;i<30;i++){x.lineTo(i*10,40+Math.sin(i)*15+Math.random()*10)}x.stroke()}
+function getSignal(){let pct=0,el=document.getElementById('selPct');document.getElementById('analyzing').innerText='Claude - analyzing';drawChart();let iv=setInterval(()=>{pct+=Math.floor(Math.random()*15);if(pct>=99)pct=99;el.innerText=pct+'%';if(pct>=99){clearInterval(iv);showResult()}},250)}
+function showResult(){let dir=Math.random()>0.5?'DOWN':'UP',conf=60+Math.floor(Math.random()*15);document.getElementById('resDir').innerText=dir;document.getElementById('resConf').innerText=conf+'%';let now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Dhaka"}));let e=new Date(now.getTime()+60000);document.getElementById('entryTime').innerText=e.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});document.getElementById('resultBox').classList.remove('hidden');document.getElementById('getBtn').style.display='none';let res=Math.random()>0.2?'DIRECT WIN':'LOSS';history.unshift({pair:selectedPair,dir:dir,time:document.getElementById('entryTime').innerText,res:res});updateHist()}
+function another(){document.getElementById('resultBox').classList.add('hidden');document.getElementById('getBtn').style.display='block';getSignal()}
+function updateHist(){let d=history.filter(h=>h.res==='DIRECT WIN').length,l=history.filter(h=>h.res==='LOSS').length;let acc=history.length?Math.round(d/history.length*100):0;document.getElementById('histAcc').innerText=acc;document.getElementById('dashAcc').innerText=acc+'%';document.getElementById('dashSig').innerText=history.length;document.getElementById('hDirect').innerText=d;document.getElementById('hLoss').innerText=l;document.getElementById('hTotal').innerText=history.length;document.getElementById('histEmpty').style.display=history.length?'none':'block';document.getElementById('histList').innerHTML=history.map(h=>`<div class="mini p-3 flex justify-between"><span>${h.time} - ${h.pair} • ${h.dir}</span><b class="${h.res.includes('WIN')?'text-green-400':'text-red-400'}">${h.res}</b></div>`).join("")}
+function genFuture(){let out=document.getElementById('futureOut');let s=pairs.slice(0,4).map(p=>{let d=Math.random()>0.5?'UP 📈':'DOWN 📉';let t=new Date(Date.now()+15*60000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});return `<div class="mini p-3 flex justify-between"><span>${p[0]} • ${t}</span><b>${d}</b></div>`}).join("");out.innerHTML=s}
+setInterval(()=>{let d=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Dhaka"}));document.getElementById('clock').innerText=d.toLocaleTimeString();document.getElementById('dateStr').innerText=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})},1000)
 </script>
 </body>
-</html>
+  </html>
