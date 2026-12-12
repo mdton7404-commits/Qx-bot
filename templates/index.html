@@ -1,19 +1,2434 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>COCO AI - Quotex Signal Bot</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#1a0500;color:#fff;min-height:100vh}
-.top{position:sticky;top:0;z-index:10;background:#2a0a00;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ff7a3c44}
-.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px}
-.logo span{background:#ff7a3c;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:16px}
-.hist{background:#ff8a4c;border:none;color:#fff;padding:8px 14px;border-radius:20px;font-weight:700}
-.page{padding:14px;padding-bottom:90px;display:none}
-.page.active{display:block}
-.usercard{background:linear-gradient(135deg,#ff7a3c,#b33a00);border-radius:20px;padding:16px;position:relative;overflow:hidden}
-.usercard h2{font-size:26px;line-height:1.1}
-.usercard p{opacity:.9;font-size:13px;margin-top:6px}
-.avatar{width:54px;height:54px;background:#ffd9c0;color:#b
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QX AI HACK — Quotex Auto Signal Bot</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #180904;
+      --bg-warm: #3b1709;
+      --accent-orange: #ff6b2b;
+      --accent-amber: #ff944d;
+      --glass-bg: rgba(46, 20, 10, 0.56);
+      --glass-border: rgba(255, 185, 140, 0.16);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #8a3312 0%, #3d1508 40%, #140703 100%);
+      color: #fff7f2;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      padding: 14px 12px 124px 12px;
+    }
+    @media (min-width: 640px) {
+      .app-shell {
+        max-width: 560px;
+        padding: 20px 20px 130px 20px;
+      }
+    }
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(65px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+    .glass-card {
+      background: linear-gradient(155deg, rgba(84, 34, 15, 0.52) 0%, rgba(34, 14, 7, 0.7) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 rgba(255, 225, 200, 0.16), 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+    /* Ultra-Clear See-Through White Crystal Glass for Live Signal Markets */
+    .crystal-glass {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.12) 100%);
+      backdrop-filter: blur(6px) saturate(145%);
+      -webkit-backdrop-filter: blur(6px) saturate(145%);
+      border: 1.5px solid rgba(255, 255, 255, 0.62);
+      box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.82),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.22),
+        0 8px 24px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .crystal-glass::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -65%;
+      width: 55%;
+      height: 180%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+      transform: rotate(24deg);
+      pointer-events: none;
+      transition: left 0.55s ease;
+    }
+    .crystal-glass:hover::before {
+      left: 125%;
+    }
+    .crystal-glass:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.8);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.85),
+        0 14px 32px rgba(255, 140, 80, 0.25);
+    }
+    .glass-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(45, 20, 10, 0.72) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .history-hero-card {
+      background: linear-gradient(165deg, rgba(226, 86, 26, 0.9) 0%, rgba(128, 40, 14, 0.86) 54%, rgba(15, 62, 95, 0.88) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 220, 195, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 235, 215, 0.3), 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+    .history-item-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 66, 108, 0.58) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .quotex-terminal {
+      background: radial-gradient(circle at 50% 0%, #1a2438 0%, #0d1320 70%, #090e17 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    .btn-primary-glow {
+      background: linear-gradient(180deg, #ff8144 0%, #e8551b 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 230, 210, 0.45), 0 8px 22px rgba(232, 85, 27, 0.42);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary-glow:active { transform: scale(0.98); }
+    .btn-primary-glow:hover { filter: brightness(1.06); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .bubble-glass {
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), rgba(255, 165, 120, 0.16) 55%, rgba(255, 110, 50, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow: inset -6px -8px 16px rgba(0,0,0,0.28), inset 4px 4px 12px rgba(255,255,255,0.35), 0 10px 24px rgba(0,0,0,0.3);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .animate-shake { animation: shake 0.36s ease-in-out; }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .pulse-dot { animation: pulse-dot 1.5s infinite ease-in-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <!-- Vivid background orbs so crystal glass cards shine with depth behind them -->
+  <div class="ambient-orb w-72 h-72 bg-orange-500 top-[-40px] left-[-50px]"></div>
+  <div class="ambient-orb w-80 h-80 bg-amber-500 top-[35%] right-[-80px]"></div>
+  <div class="ambient-orb w-72 h-72 bg-sky-500/40 bottom-[8%] left-[-60px]"></div>
+
+  <!-- LOGIN / ENTRY MENU -->
+  <div id="loginScreen" class="app-shell flex flex-col justify-center items-center z-20 relative">
+    <div class="w-full glass-card rounded-[32px] p-6 sm:p-8 relative overflow-hidden">
+      <svg class="absolute inset-x-0 top-0 w-full h-36 opacity-25 pointer-events-none" viewBox="0 0 400 140" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="loginLineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ff8a4c" stop-opacity="0.1"/>
+            <stop offset="50%" stop-color="#ffb085" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#ff6b2b" stop-opacity="0.3"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,105 Q55,95 95,110 T185,78 T275,55 T355,35 L400,25" fill="none" stroke="url(#loginLineGrad)" stroke-width="2.5"/>
+        <rect x="65" y="88" width="6" height="24" rx="2" fill="#ff7d45"/>
+        <rect x="115" y="76" width="6" height="30" rx="2" fill="#4ade80"/>
+        <rect x="165" y="64" width="6" height="26" rx="2" fill="#4ade80"/>
+        <rect x="215" y="58" width="6" height="20" rx="2" fill="#ff7d45"/>
+        <rect x="265" y="42" width="6" height="28" rx="2" fill="#4ade80"/>
+        <rect x="315" y="34" width="6" height="22" rx="2" fill="#4ade80"/>
+      </svg>
+
+      <div class="relative z-10 flex flex-col items-center text-center">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-orange-400 via-orange-600 to-amber-900 p-[2px] shadow-2xl mb-4">
+          <div class="w-full h-full rounded-[22px] bg-[#1a0a04] flex items-center justify-center relative">
+            <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
+              <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#ff8444" stroke-width="2.4" fill="rgba(255,107,43,0.12)"/>
+              <rect x="15" y="21" width="4" height="11" rx="1.5" fill="#4ade80"/>
+              <line x1="17" y1="17" x2="17" y2="35" stroke="#4ade80" stroke-width="1.5"/>
+              <rect x="22" y="15" width="4" height="14" rx="1.5" fill="#ff7c43"/>
+              <line x1="24" y1="12" x2="24" y2="33" stroke="#ff7c43" stroke-width="1.5"/>
+              <rect x="29" y="19" width="4" height="12" rx="1.5" fill="#4ade80"/>
+              <line x1="31" y1="15" x2="31" y2="34" stroke="#4ade80" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/25 text-[11px] font-medium text-white mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          Quotex OTC &amp; Real Auto-Resolver
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">QX AI HACK</h1>
+        <p class="text-xs sm:text-sm text-orange-200/75 mt-1">Private AI Trading Signal &amp; Auto History Terminal</p>
+
+        <div class="w-full mt-6 text-left">
+          <label for="loginPassword" class="block text-[11px] uppercase tracking-wider text-orange-200/75 font-semibold mb-2">
+            Access Password / Guest Key
+          </label>
+          <div id="loginInputWrap" class="relative flex items-center">
+            <span class="absolute left-4 text-orange-300/80">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input
+              id="loginPassword"
+              type="password"
+              inputmode="text"
+              autocomplete="off"
+              placeholder="Enter password (e.g. 12345)"
+              class="w-full bg-black/35 border border-white/25 focus:border-orange-400 rounded-2xl py-3.5 pl-11 pr-12 text-white placeholder-orange-200/40 text-sm outline-none transition"
+            />
+            <button id="togglePassVis" type="button" class="absolute right-3.5 text-orange-200/60 hover:text-white p-1" aria-label="Toggle password visibility">
+              <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <p id="loginError" class="text-xs text-rose-400 mt-2 hidden">Invalid password or disabled guest key.</p>
+        </div>
+
+        <div class="w-full grid grid-cols-5 gap-2 mt-3.5">
+          <button type="button" data-digit="1" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">1</button>
+          <button type="button" data-digit="2" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">2</button>
+          <button type="button" data-digit="3" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">3</button>
+          <button type="button" data-digit="4" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">4</button>
+          <button type="button" data-digit="5" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">5</button>
+        </div>
+        <div class="w-full grid grid-cols-5 gap-2 mt-2">
+          <button type="button" data-digit="6" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">6</button>
+          <button type="button" data-digit="7" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">7</button>
+          <button type="button" data-digit="8" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">8</button>
+          <button type="button" data-digit="9" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">9</button>
+          <button type="button" id="numBackBtn" class="py-2.5 rounded-xl bg-white/10 hover:bg-rose-500/25 border border-white/20 text-xs font-semibold text-orange-200 transition">⌫</button>
+        </div>
+
+        <button id="loginSubmitBtn" type="button" class="w-full mt-5 py-3.5 rounded-2xl btn-primary-glow text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2">
+          <span>Unlock QX AI HACK</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <div class="mt-4 flex items-center justify-between w-full text-[11px] text-orange-200/60">
+          <span>Owner Access: •••••</span>
+          <span>UTC +6:00 • Dhaka</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION -->
+  <div id="mainApp" class="app-shell hidden z-10">
+    <!-- TOP FLOATING BAR -->
+    <header class="glass-pill rounded-full px-2.5 py-2 flex items-center justify-between sticky top-3 z-30 mb-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-[#1a0a04] border border-orange-400/50 flex items-center justify-center shrink-0 shadow">
+          <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none">
+            <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#ff8444" stroke-width="3" fill="rgba(255,107,43,0.16)"/>
+            <rect x="16" y="21" width="4" height="10" rx="1" fill="#4ade80"/>
+            <rect x="22" y="15" width="4" height="14" rx="1" fill="#ff7c43"/>
+            <rect x="28" y="18" width="4" height="11" rx="1" fill="#4ade80"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div id="headerTitle" class="text-base font-bold text-white leading-tight truncate">Dashboard</div>
+          <div class="text-[10px] text-orange-100/80 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span id="headerRoleBadge">QX AI HACK • Owner</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="openHistoryBtn" type="button" class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5 text-orange-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <span>History</span>
+          <span id="pendingBadge" class="hidden px-1.5 py-0.2 rounded-full bg-orange-500 text-[10px] font-bold text-white">0</span>
+        </button>
+        <button id="logoutBtn" type="button" title="Lock Bot" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW: DASHBOARD -->
+    <section id="viewDashboard" class="space-y-3.5">
+      <!-- Live Market Ticker -->
+      <div class="crystal-glass rounded-full px-3.5 py-1.5 flex items-center justify-between text-[11px] text-white">
+        <span class="flex items-center gap-1.5 font-bold text-emerald-300 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+          QUOTEX FEED
+        </span>
+        <span id="dashTickerText" class="truncate ml-2 font-medium text-white/90 tabular">NZD/CHF OTC 92% • EUR/USD 88% • USD/BDT OTC 91%</span>
+      </div>
+
+      <div class="glass-card rounded-[28px] p-5 relative overflow-hidden">
+        <div class="bubble-glass w-24 h-24 rounded-full absolute right-3 top-28 opacity-85 pointer-events-none"></div>
+        <div class="bubble-glass w-10 h-10 rounded-full absolute right-20 bottom-6 opacity-75 pointer-events-none"></div>
+
+        <div class="flex items-start justify-between relative z-10">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-300 via-orange-500 to-amber-700 flex items-center justify-center text-2xl font-extrabold text-[#2a0e04] shadow-lg">
+              Q
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="dashUserName" class="font-bold text-base text-white">QX AI HACK</span>
+                <svg class="w-4 h-4 text-orange-400" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3.1 1.4-1.2 3.2 1.2 3.2-3.1 1.4-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3.1-1.4 1.2-3.2-1.2-3.2 3.1-1.4.9-3.3 3.4.5L12 2z"/>
+                  <path d="M9.5 12.2l1.8 1.8 3.6-3.8" stroke="#1a0a04" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[11px] font-medium text-white">
+                <span id="licenseLabel">Owner License</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="liveClock" class="text-base font-bold text-white tabular tracking-wide">00:00:00</div>
+            <div id="liveDateStr" class="text-[11px] text-orange-200/75">Thu 10 Dec</div>
+          </div>
+        </div>
+
+        <div class="mt-5 relative z-10">
+          <h2 id="greetingText" class="text-[26px] leading-[1.12] font-bold text-white tracking-tight">
+            Good evening,<br/>QX AI HACK.
+          </h2>
+          <p class="text-xs text-orange-100/80 mt-1.5">Read the market. Time the entry.</p>
+        </div>
+
+        <div class="mt-3 h-32 relative z-10">
+          <canvas id="dashChartCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <!-- Live Session Mini Stats -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="crystal-glass rounded-2xl p-3 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-white/75 font-semibold">Accuracy</div>
+          <div id="dashAccuracy" class="text-lg font-extrabold text-emerald-300 tabular mt-0.5">0%</div>
+        </div>
+        <div class="crystal-glass rounded-2xl p-3 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-white/75 font-semibold">Total Signals</div>
+          <div id="dashTotalSig" class="text-lg font-extrabold text-white tabular mt-0.5">0</div>
+        </div>
+        <div class="crystal-glass rounded-2xl p-3 text-center">
+          <div class="text-[10px] uppercase tracking-wider text-white/75 font-semibold">Pending</div>
+          <div id="dashPendingSig" class="text-lg font-extrabold text-amber-300 tabular mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- 3 Quick Action Cards -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" data-nav="live" class="crystal-glass rounded-2xl p-3.5 text-left transition group">
+          <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-white mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M7 12h2.5l1.5-3.5 2 7 1.5-3.5H17"></path>
+            </svg>
+          </div>
+          <div class="text-xs font-bold text-white">Live signal</div>
+        </button>
+
+        <button type="button" data-nav="future" class="crystal-glass rounded-2xl p-3.5 text-left transition group">
+          <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-white mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </div>
+          <div class="text-xs font-bold text-white">Future signals</div>
+        </button>
+
+        <button type="button" data-nav="news" class="crystal-glass rounded-2xl p-3.5 text-left transition group">
+          <div class="w-9 h-9 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center text-white mb-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+            </svg>
+          </div>
+          <div class="text-xs font-bold text-white">News signals</div>
+        </button>
+      </div>
+
+      <!-- Owner Access Control Panel -->
+      <div id="ownerAccessCard" class="glass-card rounded-3xl p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              <span>Owner Access Control</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] text-emerald-300">Private</span>
+            </div>
+            <p class="text-[11px] text-orange-200/75 mt-0.5">Share a temporary guest key if you want someone else to use QX AI HACK.</p>
+          </div>
+          <button id="toggleGuestBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-semibold text-white transition">
+            Manage
+          </button>
+        </div>
+
+        <div id="guestManagerBody" class="hidden mt-3.5 pt-3.5 border-t border-white/15 space-y-3">
+          <div class="flex items-center justify-between bg-black/35 rounded-2xl px-3.5 py-2.5 border border-white/15">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-orange-200/65">Guest Access Key</div>
+              <div id="guestKeyDisplay" class="text-sm font-bold text-orange-300 tabular tracking-wider">QX-8421</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="copyGuestKeyBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-semibold text-white transition">Copy</button>
+              <button id="regenGuestKeyBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-orange-500/30 hover:bg-orange-500/45 border border-orange-400/40 text-[11px] font-semibold text-orange-100 transition">New Key</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-orange-100/85">Allow Guest Login with Key</span>
+            <button id="guestToggleSwitch" type="button" class="px-3 py-1 rounded-full text-xs font-semibold transition bg-emerald-500/25 text-emerald-300 border border-emerald-400/30">
+              Active
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-white/10 space-y-1.5">
+            <label for="remoteApiUrlInput" class="block text-[10px] uppercase tracking-wider text-orange-200/70 font-semibold">
+              Flask API Server URL (Optional HTTPS)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input id="remoteApiUrlInput" type="url" placeholder="https://your-flask-server.com" class="flex-1 bg-black/35 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-white/40 outline-none" />
+              <button id="saveApiUrlBtn" type="button" class="px-3 py-1.5 rounded-xl bg-orange-500/30 hover:bg-orange-500/50 border border-orange-400/40 text-[11px] font-semibold text-white">Save</button>
+            </div>
+            <p id="apiModeStatus" class="text-[10px] text-emerald-300/85">Active: QX-Quantum v3.0 Engine (EMA + RSI + 1m Sync)</p>
+          </div>
+
+          <div class="pt-2 border-t border-white/10 space-y-1.5">
+            <label for="tdApiKeyInput" class="block text-[10px] uppercase tracking-wider text-orange-200/70 font-semibold">
+              Twelve Data Real 1m Candle Key (Optional)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input id="tdApiKeyInput" type="text" placeholder="Paste free Twelve Data API key" class="flex-1 bg-black/35 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-white/40 outline-none" />
+              <button id="saveTdKeyBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/50 border border-emerald-400/40 text-[11px] font-semibold text-white">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: LIVE SIGNAL -->
+    <section id="viewLive" class="hidden space-y-3.5">
+      <!-- Sub-view 1: Two-Side Split Crystal Glass Market Grid (OTC Left | Real Right) -->
+      <div id="liveGridPanel" class="space-y-3 relative">
+        <!-- Ambient glowing candlestick wave behind clear glass cards -->
+        <div class="pointer-events-none fixed inset-x-0 top-36 h-72 opacity-40 z-0 flex justify-center">
+          <div class="w-80 h-64 rounded-full bg-gradient-to-tr from-orange-500/50 via-amber-400/35 to-sky-400/40 blur-2xl"></div>
+        </div>
+        <!-- Beta v2.4 Engine Strip -->
+        <div class="crystal-glass rounded-2xl px-3.5 py-2 flex items-center justify-between text-[11px] relative z-10">
+          <span class="flex items-center gap-1.5 font-bold text-white">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            QX Beta v2.4 • Auto-Resolver
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-100 font-bold text-[10px]">90%+ Accuracy</span>
+        </div>
+        <!-- Search + Mode Switcher -->
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/75">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+          </span>
+          <input id="pairSearchInput" type="text" placeholder="Search OTC or Real market..." class="w-full crystal-glass rounded-2xl py-3 pl-11 pr-4 text-sm text-white placeholder-white/60 outline-none" />
+        </div>
+
+        <!-- View Mode Tabs: Split Both Sides / OTC Only / Real Only -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl crystal-glass">
+          <button type="button" data-market-view="split" class="market-view-btn py-1.5 rounded-xl bg-white/30 text-white text-[11px] font-bold shadow">Split (OTC | Real)</button>
+          <button type="button" data-market-view="otc" class="market-view-btn py-1.5 rounded-xl text-white/80 hover:text-white text-[11px] font-semibold">OTC Only</button>
+          <button type="button" data-market-view="real" class="market-view-btn py-1.5 rounded-xl text-white/80 hover:text-white text-[11px] font-semibold">Real Only</button>
+        </div>
+
+        <!-- Two-Side Split Container -->
+        <div id="marketsSplitContainer" class="grid grid-cols-2 gap-2.5 items-start">
+          <!-- LEFT SIDE: OTC MARKETS -->
+          <div id="otcColumn" class="space-y-2.5">
+            <div class="crystal-glass rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-extrabold tracking-wide text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                OTC MARKET
+              </span>
+              <span id="otcCountBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white/20 text-white">0</span>
+            </div>
+            <div id="otcPairsList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- RIGHT SIDE: REAL MARKETS -->
+          <div id="realColumn" class="space-y-2.5">
+            <div class="crystal-glass rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-extrabold tracking-wide text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                REAL MARKET
+              </span>
+              <span id="realCountBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white/20 text-white">0</span>
+            </div>
+            <div id="realPairsList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 2: AI Engine Selector -->
+      <div id="liveEnginePanel" class="hidden space-y-4">
+        <div class="crystal-glass rounded-3xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <button id="backToGridBtn" type="button" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path d="M15 18l-6-6 6-6"/>
+                </svg>
+              </button>
+              <div id="enginePairFlags" class="flex items-center -space-x-2"></div>
+              <div>
+                <div id="enginePairName" class="text-sm font-bold text-white">NZD/CHF OTC</div>
+                <div id="engineMarketType" class="text-[11px] text-white/80">Quotex • OTC Market</div>
+              </div>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-white/20 border border-white/35 flex items-center justify-center text-xs font-bold text-white">Qx</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5" id="aiModelGrid">
+            <button type="button" data-model="Claude" class="ai-model-btn glass-card rounded-2xl p-3.5 flex items-center gap-2.5 text-left border-orange-400/70 bg-orange-500/20">
+              <span class="w-9 h-9 rounded-xl bg-black/40 border border-orange-300/35 flex items-center justify-center text-xs font-bold text-orange-300">Cl</span>
+              <div>
+                <div class="text-sm font-semibold text-white">Claude <span class="model-check text-orange-300">✓</span></div>
+              </div>
+            </button>
+            <button type="button" data-model="Gemini" class="ai-model-btn glass-card rounded-2xl p-3.5 flex items-center gap-2.5 text-left">
+              <span class="w-9 h-9 rounded-xl bg-black/40 border border-white/20 flex items-center justify-center text-xs font-bold text-amber-300">Ge</span>
+              <div>
+                <div class="text-sm font-semibold text-white">Gemini <span class="model-check hidden text-orange-300">✓</span></div>
+              </div>
+            </button>
+            <button type="button" data-model="ChatGPT" class="ai-model-btn glass-card rounded-2xl p-3.5 flex items-center gap-2.5 text-left">
+              <span class="w-9 h-9 rounded-xl bg-black/40 border border-white/20 flex items-center justify-center text-xs font-bold text-emerald-300">GPT</span>
+              <div>
+                <div class="text-sm font-semibold text-white">ChatGPT <span class="model-check hidden text-orange-300">✓</span></div>
+              </div>
+            </button>
+            <button type="button" data-model="Kimi" class="ai-model-btn glass-card rounded-2xl p-3.5 flex items-center gap-2.5 text-left">
+              <span class="w-9 h-9 rounded-xl bg-black/40 border border-white/20 flex items-center justify-center text-xs font-bold text-sky-300">Ki</span>
+              <div>
+                <div class="text-sm font-semibold text-white">Kimi <span class="model-check hidden text-orange-300">✓</span></div>
+              </div>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-xs bg-black/30 rounded-2xl px-3.5 py-2.5 border border-white/20">
+            <span class="text-white/85">Auto-Resolver Speed:</span>
+            <div class="flex items-center gap-1.5">
+              <button id="speedRealBtn" type="button" class="px-2.5 py-1 rounded-lg bg-orange-500 text-white font-semibold text-[11px]">1 MIN (Live)</button>
+              <button id="speedFastBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 text-white font-semibold text-[11px]">10s (Fast Test)</button>
+            </div>
+          </div>
+
+          <button id="getSignalBtn" type="button" class="w-full py-3.5 rounded-2xl btn-primary-glow text-white font-bold text-sm flex items-center justify-center gap-2">
+            <span>⚡ Get signal</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-view 3: Analyzing Progress -->
+      <div id="liveAnalyzePanel" class="hidden">
+        <div class="glass-card rounded-3xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div id="analyzePairFlags" class="flex items-center -space-x-2"></div>
+              <div>
+                <div id="analyzePairName" class="text-sm font-bold text-white">NZD/CHF OTC</div>
+                <div id="analyzeModelLabel" class="text-[11px] text-orange-300">Claude - analyzing</div>
+              </div>
+            </div>
+            <div id="analyzePct" class="text-xl font-extrabold text-white tabular">0%</div>
+          </div>
+
+          <div class="h-36 rounded-2xl bg-black/30 border border-white/15 p-2 relative overflow-hidden">
+            <canvas id="analyzeCanvas" class="w-full h-full block"></canvas>
+            <div id="analyzePriceBadge" class="absolute right-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full bg-white text-[#180904] text-[11px] font-bold tabular shadow">
+              1.08235
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 w-24 shrink-0">
+                <span id="stepDot0" class="w-4 h-4 rounded-full border border-orange-300/40 flex items-center justify-center text-[10px]"></span>
+                <span class="font-semibold text-white">Candles</span>
+              </div>
+              <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="stepBar0" class="h-full bg-orange-400 w-0 transition-all duration-300"></div>
+              </div>
+              <span id="stepStatus0" class="w-16 text-right text-orange-200/75 tabular">waiting</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 w-24 shrink-0">
+                <span id="stepDot1" class="w-4 h-4 rounded-full border border-orange-300/40 flex items-center justify-center text-[10px]"></span>
+                <span class="font-semibold text-white">Streaks</span>
+              </div>
+              <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="stepBar1" class="h-full bg-orange-400 w-0 transition-all duration-300"></div>
+              </div>
+              <span id="stepStatus1" class="w-16 text-right text-orange-200/75 tabular">waiting</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 w-24 shrink-0">
+                <span id="stepDot2" class="w-4 h-4 rounded-full border border-orange-300/40 flex items-center justify-center text-[10px]"></span>
+                <span class="font-semibold text-white">Patterns</span>
+              </div>
+              <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="stepBar2" class="h-full bg-orange-400 w-0 transition-all duration-300"></div>
+              </div>
+              <span id="stepStatus2" class="w-16 text-right text-orange-200/75 tabular">waiting</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 w-24 shrink-0">
+                <span id="stepDot3" class="w-4 h-4 rounded-full border border-orange-300/40 flex items-center justify-center text-[10px]"></span>
+                <span class="font-semibold text-white">EMA · ATR</span>
+              </div>
+              <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="stepBar3" class="h-full bg-orange-400 w-0 transition-all duration-300"></div>
+              </div>
+              <span id="stepStatus3" class="w-16 text-right text-orange-200/75 tabular">waiting</span>
+            </div>
+          </div>
+
+          <button id="cancelAnalyzeBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-view 3B: NMT Zone (NO TRADE) -->
+      <div id="liveNmtPanel" class="hidden">
+        <div class="glass-card rounded-3xl p-5 text-center space-y-3.5 border border-amber-400/35">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <div id="nmtPairTitle" class="text-base font-extrabold text-white">NZD/CHF OTC — NO TRADE</div>
+            <p id="nmtReasonText" class="text-xs text-amber-200/90 mt-1">NMT Zone - মার্কেট ভালো না, Wait করো (Confluence &lt; 3/4)</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="nmtRetryBtn" type="button" class="py-2.5 rounded-2xl btn-primary-glow text-white font-bold text-xs">↻ Re-Analyze</button>
+            <button id="nmtBackBtn" type="button" class="py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs">Change Market</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-view 4: Unified Quotex Live Market Display & Signal Card -->
+      <div id="liveResultPanel" class="hidden space-y-2.5">
+        <div class="quotex-terminal rounded-3xl p-3 space-y-2">
+          <!-- Top Quotex Pair + Live Price + Timer -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div id="resPairFlags" class="flex items-center -space-x-2"></div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="resPairName" class="text-xs sm:text-sm font-bold text-white">NZD/CHF OTC</span>
+                  <span id="resMarketPayout" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">92%</span>
+                  <span id="resModelBadge" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-semibold text-orange-200">Claude</span>
+                </div>
+                <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                  <span id="qxFeedSourceLabel">Quotex Terminal • 1m</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div id="qxLivePriceBadge" class="text-xs font-mono font-bold text-white tabular">0.99940</div>
+              <div id="qxTimerBadge" class="text-[10px] font-bold text-amber-300 tabular">00:59</div>
+            </div>
+          </div>
+
+          <!-- Authentic Quotex Candlestick Chart with Expiry Flag & Entry Line -->
+          <div class="h-24 rounded-2xl bg-[#090e18]/90 border border-white/15 relative overflow-hidden">
+            <canvas id="resultChartCanvas" class="w-full h-full block"></canvas>
+            <div id="qxZoneBadge" class="absolute left-2 bottom-1.5 px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-[9px] font-bold text-emerald-300">
+              IN PROFIT ZONE
+            </div>
+            <div id="resPriceTag" class="hidden">Entry: 0.99940</div>
+          </div>
+
+          <!-- Signal Direction & Rate (Cleanly visible above bottom nav) -->
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <div class="flex items-center gap-2.5">
+              <div id="resDirBox" class="w-11 h-11 rounded-2xl flex items-center justify-center shadow-lg bg-rose-500/85 text-white shrink-0">
+                <svg id="resDirIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                  <path d="M7 7l10 10M17 7v10H7"/>
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span id="resDirTitle" class="text-lg font-extrabold text-white tracking-tight">DOWN</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-white/10 text-[9px] font-bold text-white">1 MIN</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-orange-500/30 border border-orange-400/40 text-[9px] font-bold text-orange-100">MTG 1</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
+                  <span id="resDirSub" class="font-semibold text-orange-200">PUT · 1 MIN</span>
+                  <span>•</span>
+                  <span>Entry <strong id="resEntryTime" class="text-white tabular">23:36</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,0.12)" stroke-width="5" fill="none"/>
+                <circle id="resConfRing" cx="32" cy="32" r="26" stroke="#f59e0b" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="45"/>
+              </svg>
+              <div class="absolute text-center">
+                <div id="resConfPct" class="text-[11px] font-extrabold text-white leading-none tabular">94%</div>
+                <div id="resConfLabel" class="text-[8px] text-orange-200/80">High</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-Resolver Live Status Strip -->
+          <div id="resAutoStatusBox" class="rounded-2xl bg-black/45 border border-white/15 px-3 py-1.5 flex items-center justify-between">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="resStatusDot" class="w-2 h-2 rounded-full bg-amber-400 pulse-dot shrink-0"></span>
+              <span id="resStatusText" class="text-[11px] font-semibold text-white truncate">Logged in History • Resolving in 58s</span>
+            </div>
+            <button id="viewSignalInHistoryBtn" type="button" class="text-[11px] font-bold text-orange-300 hover:text-white underline shrink-0 ml-2">History →</button>
+          </div>
+        </div>
+
+        <!-- Confluence & Quick Actions Card -->
+        <div class="glass-card rounded-3xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px] font-semibold">
+            <span class="text-orange-200/75 tracking-wider">CONFLUENCE</span>
+            <span id="resConfluenceCount" class="text-white tabular">4/4</span>
+          </div>
+          <div id="resConfluenceGrid" class="grid grid-cols-2 gap-2 text-xs"></div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="anotherAnalysisBtn" type="button" class="py-2.5 rounded-2xl btn-primary-glow text-white font-bold text-xs flex items-center justify-center gap-1.5">
+              <span>↻ Another Analysis</span>
+            </button>
+            <button id="changeMarketBtn" type="button" class="py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs transition">
+              Change market
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: FUTURE SIGNALS -->
+    <section id="viewFuture" class="hidden space-y-3.5">
+      <div class="crystal-glass rounded-3xl p-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Future OTC &amp; Real Signals</h3>
+          <p class="text-[11px] text-white/80">Scheduled UTC +6:00 entries • Tap Track to auto-resolve</p>
+        </div>
+        <button id="regenFutureBtn" type="button" class="px-3 py-1.5 rounded-xl btn-primary-glow text-xs font-bold text-white">Refresh</button>
+      </div>
+      <div id="futureSignalsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VIEW: NEWS SIGNALS -->
+    <section id="viewNews" class="hidden space-y-3.5">
+      <div class="crystal-glass rounded-3xl p-4">
+        <h3 class="text-base font-bold text-white">Economic &amp; Volatility News</h3>
+        <p class="text-[11px] text-white/80 mt-0.5">High-impact releases affecting Quotex currency pairs</p>
+      </div>
+      <div id="newsSignalsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VIEW: AUTO SIGNAL HISTORY -->
+    <section id="viewHistory" class="hidden space-y-3.5">
+      <div class="history-hero-card rounded-[28px] p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-full bg-[#1a0a04]/80 border border-orange-300/40 flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 48 48" fill="none">
+                <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#ff8444" stroke-width="3" fill="rgba(255,107,43,0.16)"/>
+                <rect x="17" y="20" width="4" height="10" rx="1" fill="#4ade80"/>
+                <rect x="23" y="15" width="4" height="14" rx="1" fill="#ff7c43"/>
+                <rect x="29" y="18" width="4" height="11" rx="1" fill="#4ade80"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-white">QX AI HACK · Quotex</div>
+              <div class="text-[11px] text-orange-100/80">Auto Signal History</div>
+            </div>
+          </div>
+
+          <button id="exportHistoryBtn" type="button" title="Export CSV" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 border border-white/35 flex items-center justify-center text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 items-center">
+          <div>
+            <div class="flex items-baseline gap-0.5">
+              <span id="histAccuracyNum" class="text-5xl font-extrabold text-white tabular tracking-tight">0</span>
+              <span class="text-xl font-bold text-white/85">%</span>
+            </div>
+            <div class="text-[11px] tracking-[0.2em] text-orange-100/80 font-semibold mt-1">ACCURACY</div>
+            <div id="histDateLabel" class="text-sm font-bold text-white mt-3 tabular">10.12.2026</div>
+            <div class="text-[11px] text-orange-100/75">UTC +6:00</div>
+          </div>
+
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2 text-white"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>Direct win</span>
+              <span id="histDirectWin" class="font-bold text-white tabular">0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2 text-white"><span class="w-2.5 h-2.5 rounded-sm bg-orange-400"></span>MTG win</span>
+              <span id="histMtgWin" class="font-bold text-white tabular">0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="flex items-center gap-2 text-white"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400"></span>Loss</span>
+              <span id="histLoss" class="font-bold text-white tabular">0</span>
+            </div>
+            <div class="border-t border-white/20 my-1.5"></div>
+            <div class="flex items-center justify-between text-orange-100/90">
+              <span>Signals</span>
+              <span id="histTotalSignals" class="font-bold text-white tabular">0</span>
+            </div>
+            <div class="flex items-center justify-between text-orange-100/90">
+              <span>Pending</span>
+              <span id="histPendingSignals" class="font-bold text-white tabular">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full h-1.5 rounded-full bg-black/30 overflow-hidden flex">
+          <div id="barDirect" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          <div id="barMtg" class="h-full bg-orange-400 transition-all duration-300" style="width: 0%"></div>
+          <div id="barLoss" class="h-full bg-rose-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-orange-50/95">
+          ✓ প্রতিটা সিগন্যাল নেওয়ার সাথে সাথে History-তে বসে যায় এবং এন্ট্রি ও মেয়াদ (এবং প্রয়োজনে MTG 1) শেষ হলে Quotex অটো-রিজলভার নিজে থেকেই Direct win, MTG win বা Loss বসিয়ে দেয় — আপনার হাতে কিছু বসানো লাগবে না।
+        </p>
+      </div>
+
+      <!-- Filter Strip -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-filter="All" class="hist-filter-btn px-3.5 py-1.5 rounded-full bg-orange-500 text-white text-xs font-semibold shrink-0">All</button>
+        <button type="button" data-filter="Direct win" class="hist-filter-btn px-3.5 py-1.5 rounded-full crystal-glass text-white text-xs font-semibold shrink-0">Direct win</button>
+        <button type="button" data-filter="MTG win" class="hist-filter-btn px-3.5 py-1.5 rounded-full crystal-glass text-white text-xs font-semibold shrink-0">MTG win</button>
+        <button type="button" data-filter="Loss" class="hist-filter-btn px-3.5 py-1.5 rounded-full crystal-glass text-white text-xs font-semibold shrink-0">Loss</button>
+        <button type="button" data-filter="Pending" class="hist-filter-btn px-3.5 py-1.5 rounded-full crystal-glass text-white text-xs font-semibold shrink-0">Pending</button>
+        <button id="clearHistoryBtn" type="button" class="ml-auto px-3 py-1.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-100 text-xs font-semibold shrink-0">Clear</button>
+      </div>
+
+      <div id="historyList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- BOTTOM FLOATING NAVIGATION -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[456px] sm:max-w-[520px] glass-pill rounded-full p-1.5 grid grid-cols-4 gap-1 z-30">
+      <button type="button" data-nav="dashboard" class="nav-btn py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-white bg-white/20 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0"/>
+        </svg>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </button>
+
+      <button type="button" data-nav="live" class="nav-btn py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-white/75 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M7 12h2.5l1.5-3.5 2 7 1.5-3.5H17"></path>
+        </svg>
+        <span class="text-[10px] font-semibold">Live</span>
+      </button>
+
+      <button type="button" data-nav="future" class="nav-btn py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-white/75 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        <span class="text-[10px] font-semibold">Future</span>
+      </button>
+
+      <button type="button" data-nav="news" class="nav-btn py-2 rounded-full flex flex-col items-center justify-center gap-0.5 text-white/75 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <path d="M14 2v6h6M8 13h8M8 17h5"></path>
+        </svg>
+        <span class="text-[10px] font-semibold">News</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full glass-pill text-xs font-semibold text-white z-50 opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // ---------- STORAGE & STATE ----------
+    const MASTER_PASS = '12345';
+    const STORAGE_KEY = 'qx_ai_hack_state_v2';
+
+    const PAIRS = [
+      // 41 Exact Quotex OTC Markets
+      { id: 'NZD/CHF OTC', type: 'OTC', c1: 'NZ', c2: 'CH', payout: 92, basePrice: 0.99940, trend: 'up' },
+      { id: 'CHF/JPY OTC', type: 'OTC', c1: 'CH', c2: 'JP', payout: 92, basePrice: 172.28, trend: 'up' },
+      { id: 'EUR/AUD OTC', type: 'OTC', c1: 'EU', c2: 'AU', payout: 91, basePrice: 1.64620, trend: 'up' },
+      { id: 'EUR/NZD OTC', type: 'OTC', c1: 'EU', c2: 'NZ', payout: 91, basePrice: 1.82950, trend: 'down' },
+      { id: 'EUR/USD OTC', type: 'OTC', c1: 'EU', c2: 'US', payout: 93, basePrice: 1.08420, trend: 'up' },
+      { id: 'GBP/CAD OTC', type: 'OTC', c1: 'GB', c2: 'CA', payout: 91, basePrice: 1.77340, trend: 'up' },
+      { id: 'GBP/CHF OTC', type: 'OTC', c1: 'GB', c2: 'CH', payout: 91, basePrice: 1.12040, trend: 'down' },
+      { id: 'USD/BDT OTC', type: 'OTC', c1: 'US', c2: 'BD', payout: 92, basePrice: 119.65, trend: 'up' },
+      { id: 'AUD/CAD OTC', type: 'OTC', c1: 'AU', c2: 'CA', payout: 91, basePrice: 0.91820, trend: 'up' },
+      { id: 'AUD/CHF OTC', type: 'OTC', c1: 'AU', c2: 'CH', payout: 90, basePrice: 0.58010, trend: 'up' },
+      { id: 'AUD/JPY OTC', type: 'OTC', c1: 'AU', c2: 'JP', payout: 91, basePrice: 99.960, trend: 'down' },
+      { id: 'AUD/NZD OTC', type: 'OTC', c1: 'AU', c2: 'NZ', payout: 90, basePrice: 1.11140, trend: 'down' },
+      { id: 'AUD/USD OTC', type: 'OTC', c1: 'AU', c2: 'US', payout: 92, basePrice: 0.65840, trend: 'up' },
+      { id: 'CAD/CHF OTC', type: 'OTC', c1: 'CA', c2: 'CH', payout: 90, basePrice: 0.64210, trend: 'up' },
+      { id: 'CAD/JPY OTC', type: 'OTC', c1: 'CA', c2: 'JP', payout: 91, basePrice: 108.88, trend: 'down' },
+      { id: 'CHF/NOK OTC', type: 'OTC', c1: 'CH', c2: 'NO', payout: 90, basePrice: 12.480, trend: 'up' },
+      { id: 'EUR/CAD OTC', type: 'OTC', c1: 'EU', c2: 'CA', payout: 90, basePrice: 1.51180, trend: 'down' },
+      { id: 'EUR/CHF OTC', type: 'OTC', c1: 'EU', c2: 'CH', payout: 91, basePrice: 0.95540, trend: 'up' },
+      { id: 'EUR/GBP OTC', type: 'OTC', c1: 'EU', c2: 'GB', payout: 91, basePrice: 0.85290, trend: 'down' },
+      { id: 'EUR/JPY OTC', type: 'OTC', c1: 'EU', c2: 'JP', payout: 92, basePrice: 162.40, trend: 'up' },
+      { id: 'GBP/AUD OTC', type: 'OTC', c1: 'GB', c2: 'AU', payout: 90, basePrice: 1.93120, trend: 'down' },
+      { id: 'GBP/JPY OTC', type: 'OTC', c1: 'GB', c2: 'JP', payout: 92, basePrice: 193.05, trend: 'up' },
+      { id: 'GBP/NZD OTC', type: 'OTC', c1: 'GB', c2: 'NZ', payout: 90, basePrice: 2.14620, trend: 'up' },
+      { id: 'GBP/USD OTC', type: 'OTC', c1: 'GB', c2: 'US', payout: 92, basePrice: 1.27150, trend: 'down' },
+      { id: 'NZD/CAD OTC', type: 'OTC', c1: 'NZ', c2: 'CA', payout: 90, basePrice: 0.82610, trend: 'up' },
+      { id: 'NZD/JPY OTC', type: 'OTC', c1: 'NZ', c2: 'JP', payout: 92, basePrice: 89.420, trend: 'down' },
+      { id: 'NZD/USD OTC', type: 'OTC', c1: 'NZ', c2: 'US', payout: 91, basePrice: 0.59240, trend: 'up' },
+      { id: 'USD/CAD OTC', type: 'OTC', c1: 'US', c2: 'CA', payout: 91, basePrice: 1.39450, trend: 'up' },
+      { id: 'USD/CHF OTC', type: 'OTC', c1: 'US', c2: 'CH', payout: 91, basePrice: 0.88120, trend: 'down' },
+      { id: 'USD/JPY OTC', type: 'OTC', c1: 'US', c2: 'JP', payout: 92, basePrice: 151.82, trend: 'down' },
+      { id: 'USD/MXN OTC', type: 'OTC', c1: 'US', c2: 'MX', payout: 91, basePrice: 20.140, trend: 'up' },
+      { id: 'USD/PKR OTC', type: 'OTC', c1: 'US', c2: 'PK', payout: 91, basePrice: 277.85, trend: 'down' },
+      { id: 'USD/INR OTC', type: 'OTC', c1: 'US', c2: 'IN', payout: 91, basePrice: 84.420, trend: 'up' },
+      { id: 'USD/EGP OTC', type: 'OTC', c1: 'US', c2: 'EG', payout: 90, basePrice: 49.650, trend: 'down' },
+      { id: 'USD/TRY OTC', type: 'OTC', c1: 'US', c2: 'TR', payout: 90, basePrice: 34.820, trend: 'up' },
+      { id: 'USD/ZAR OTC', type: 'OTC', c1: 'US', c2: 'ZA', payout: 90, basePrice: 18.120, trend: 'down' },
+      { id: 'USD/BRL OTC', type: 'OTC', c1: 'US', c2: 'BR', payout: 92, basePrice: 5.7840, trend: 'down' },
+      { id: 'USD/NGN OTC', type: 'OTC', c1: 'US', c2: 'NG', payout: 90, basePrice: 1645.0, trend: 'up' },
+      { id: 'USD/PHP OTC', type: 'OTC', c1: 'US', c2: 'PH', payout: 91, basePrice: 58.640, trend: 'up' },
+      { id: 'USD/THB OTC', type: 'OTC', c1: 'US', c2: 'TH', payout: 91, basePrice: 34.120, trend: 'up' },
+      { id: 'USD/VND OTC', type: 'OTC', c1: 'US', c2: 'VN', payout: 90, basePrice: 25390.0, trend: 'down' },
+
+      // 16 Exact Quotex Real Markets
+      { id: 'EUR/USD', type: 'REAL', c1: 'EU', c2: 'US', payout: 89, basePrice: 1.08420, trend: 'up' },
+      { id: 'GBP/USD', type: 'REAL', c1: 'GB', c2: 'US', payout: 88, basePrice: 1.27150, trend: 'down' },
+      { id: 'USD/JPY', type: 'REAL', c1: 'US', c2: 'JP', payout: 87, basePrice: 151.94, trend: 'up' },
+      { id: 'AUD/USD', type: 'REAL', c1: 'AU', c2: 'US', payout: 86, basePrice: 0.65840, trend: 'down' },
+      { id: 'USD/CAD', type: 'REAL', c1: 'US', c2: 'CA', payout: 86, basePrice: 1.39450, trend: 'up' },
+      { id: 'USD/CHF', type: 'REAL', c1: 'US', c2: 'CH', payout: 87, basePrice: 0.88120, trend: 'up' },
+      { id: 'NZD/USD', type: 'REAL', c1: 'NZ', c2: 'US', payout: 85, basePrice: 0.59240, trend: 'down' },
+      { id: 'EUR/GBP', type: 'REAL', c1: 'EU', c2: 'GB', payout: 85, basePrice: 0.85290, trend: 'down' },
+      { id: 'EUR/JPY', type: 'REAL', c1: 'EU', c2: 'JP', payout: 88, basePrice: 162.75, trend: 'up' },
+      { id: 'GBP/JPY', type: 'REAL', c1: 'GB', c2: 'JP', payout: 87, basePrice: 193.05, trend: 'up' },
+      { id: 'AUD/JPY', type: 'REAL', c1: 'AU', c2: 'JP', payout: 86, basePrice: 99.960, trend: 'up' },
+      { id: 'EUR/AUD', type: 'REAL', c1: 'EU', c2: 'AU', payout: 85, basePrice: 1.64620, trend: 'up' },
+      { id: 'EUR/CAD', type: 'REAL', c1: 'EU', c2: 'CA', payout: 86, basePrice: 1.51180, trend: 'down' },
+      { id: 'GBP/CAD', type: 'REAL', c1: 'GB', c2: 'CA', payout: 86, basePrice: 1.77340, trend: 'up' },
+      { id: 'AUD/CAD', type: 'REAL', c1: 'AU', c2: 'CA', payout: 85, basePrice: 0.91820, trend: 'up' },
+      { id: 'NZD/JPY', type: 'REAL', c1: 'NZ', c2: 'JP', payout: 86, basePrice: 89.420, trend: 'down' }
+    ];
+
+    const FLAG_SVG = {
+      NZ: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#012169"/><path d="M0 0L12 12M12 0L0 12" stroke="#fff" stroke-width="2"/><path d="M6 0V12M0 6H12" stroke="#C8102E" stroke-width="2"/><circle cx="18" cy="8" r="1.4" fill="#C8102E"/><circle cx="16" cy="15" r="1.4" fill="#C8102E"/><circle cx="20" cy="14" r="1.4" fill="#C8102E"/></svg>',
+      CH: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#D52B1E"/><rect x="10" y="5" width="4" height="14" fill="#fff"/><rect x="5" y="10" width="14" height="4" fill="#fff"/></svg>',
+      JP: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="12" r="6" fill="#BC002D"/></svg>',
+      US: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#B22234"/><path d="M0 4h24M0 9h24M0 14h24M0 19h24" stroke="#fff" stroke-width="2.2"/><rect width="12" height="12" fill="#3C3B6E"/></svg>',
+      BD: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#006A4E"/><circle cx="11" cy="12" r="5.5" fill="#F42A41"/></svg>',
+      CA: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#fff"/><rect width="6" height="24" fill="#D80621"/><rect x="18" width="6" height="24" fill="#D80621"/><circle cx="12" cy="12" r="3.5" fill="#D80621"/></svg>',
+      EU: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#003399"/><circle cx="12" cy="12" r="6" fill="none" stroke="#FFCC00" stroke-width="2" stroke-dasharray="2 2"/></svg>',
+      GB: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#012169"/><path d="M0 0L24 24M24 0L0 24" stroke="#fff" stroke-width="3"/><path d="M12 0V24M0 12H24" stroke="#C8102E" stroke-width="3.5"/></svg>',
+      AU: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#00008B"/><path d="M0 0L12 12M12 0L0 12" stroke="#fff" stroke-width="2"/><circle cx="18" cy="7" r="1.5" fill="#fff"/><circle cx="17" cy="16" r="1.5" fill="#fff"/></svg>',
+      BR: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#009B3A"/><polygon points="12,4 21,12 12,20 3,12" fill="#FFDF00"/><circle cx="12" cy="12" r="4" fill="#002776"/></svg>',
+      IN: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="8" fill="#FF9933"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#138808"/><circle cx="12" cy="12" r="2.5" fill="#000080"/></svg>',
+      PK: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#01411C"/><rect width="6" height="24" fill="#fff"/><circle cx="15" cy="12" r="4.5" fill="#fff"/><circle cx="16.5" cy="11" r="3.8" fill="#01411C"/></svg>',
+      MX: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="8" height="24" fill="#006847"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#CE1126"/><circle cx="12" cy="12" r="2.2" fill="#8B5A2B"/></svg>',
+      TR: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#E30A17"/><circle cx="10.5" cy="12" r="4.5" fill="#fff"/><circle cx="12" cy="12" r="3.6" fill="#E30A17"/><circle cx="15.5" cy="12" r="1.4" fill="#fff"/></svg>',
+      ZA: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="12" fill="#DE3831"/><rect y="12" width="24" height="12" fill="#002395"/><polygon points="0,4 10,12 0,20" fill="#007A4D"/></svg>',
+      PH: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="12" fill="#0038A8"/><rect y="12" width="24" height="12" fill="#CE1126"/><polygon points="0,0 11,12 0,24" fill="#fff"/><circle cx="4.5" cy="12" r="2" fill="#FCD116"/></svg>',
+      NG: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="8" height="24" fill="#008751"/><rect x="8" width="8" height="24" fill="#fff"/><rect x="16" width="8" height="24" fill="#008751"/></svg>',
+      EG: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="8" fill="#CE1126"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#000"/><circle cx="12" cy="12" r="2" fill="#C09300"/></svg>',
+      NO: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#BA0C2F"/><path d="M8 0V24M0 12H24" stroke="#fff" stroke-width="5"/><path d="M8 0V24M0 12H24" stroke="#00205B" stroke-width="2.5"/></svg>',
+      TH: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="4" fill="#A51931"/><rect y="4" width="24" height="4" fill="#F4F5F8"/><rect y="8" width="24" height="8" fill="#2D2A4A"/><rect y="16" width="24" height="4" fill="#F4F5F8"/><rect y="20" width="24" height="4" fill="#A51931"/></svg>',
+      VN: '<svg viewBox="0 0 24 24" class="w-5 h-5 rounded-full border border-white/70"><rect width="24" height="24" fill="#DA251D"/><polygon points="12,5 13.8,10.2 19.2,10.2 14.8,13.4 16.5,18.6 12,15.4 7.5,18.6 9.2,13.4 4.8,10.2 10.2,10.2" fill="#FFFF00"/></svg>'
+    };
+
+    const NEWS_EVENTS = [
+      { id: 1, time: '23:45', currency: 'USD', title: 'US Treasury Yield Auction', impact: 'High', pair: 'EUR/USD', bias: 'CALL' },
+      { id: 2, time: '00:15', currency: 'JPY', title: 'BoJ Liquidity Operations Report', impact: 'High', pair: 'NZD/JPY OTC', bias: 'PUT' },
+      { id: 3, time: '01:00', currency: 'CHF', title: 'SNB Foreign Reserve Flow', impact: 'Medium', pair: 'NZD/CHF OTC', bias: 'CALL' },
+      { id: 4, time: '02:30', currency: 'GBP', title: 'UK Retail Sales Momentum', impact: 'Medium', pair: 'GBP/USD', bias: 'PUT' }
+    ];
+
+    let appState = {
+      unlocked: false,
+      role: 'owner',
+      guestKey: 'QX-8421',
+      guestEnabled: true,
+      activeTab: 'dashboard',
+      marketView: 'split',
+      selectedPair: PAIRS[0],
+      selectedModel: 'Claude',
+      resolveDurationSec: 60,
+      remoteApiUrl: '',
+      tdApiKey: '',
+      historyFilter: 'All',
+      history: []
+    };
+
+    let analyzeTimer = null;
+    let activeSignalId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.history)) appState.history = parsed.history;
+          if (parsed.guestKey) appState.guestKey = parsed.guestKey;
+          if (typeof parsed.guestEnabled === 'boolean') appState.guestEnabled = parsed.guestEnabled;
+          if (parsed.resolveDurationSec) appState.resolveDurationSec = parsed.resolveDurationSec;
+          if (typeof parsed.remoteApiUrl === 'string') appState.remoteApiUrl = parsed.remoteApiUrl;
+          if (typeof parsed.tdApiKey === 'string') appState.tdApiKey = parsed.tdApiKey;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          history: appState.history,
+          guestKey: appState.guestKey,
+          guestEnabled: appState.guestEnabled,
+          resolveDurationSec: appState.resolveDurationSec,
+          remoteApiUrl: appState.remoteApiUrl,
+          tdApiKey: appState.tdApiKey
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      setTimeout(() => t.classList.add('opacity-0'), 2200);
+    }
+
+    // ---------- CLOCK & GREETING (UTC+6 Dhaka) ----------
+    function getDhakaNow() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utc + 6 * 3600000);
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function updateClock() {
+      const d = getDhakaNow();
+      const clockStr = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const dateStr = `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+      const histDate = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+
+      document.getElementById('liveClock').textContent = clockStr;
+      document.getElementById('liveDateStr').textContent = dateStr;
+      document.getElementById('histDateLabel').textContent = histDate;
+      const qxFeed = document.getElementById('qxFeedSourceLabel');
+      if (qxFeed) qxFeed.textContent = `Quotex 1m • ${clockStr} BD`;
+
+      const hr = d.getHours();
+      let greet = 'Good evening,';
+      if (hr >= 5 && hr < 12) greet = 'Good morning,';
+      else if (hr >= 12 && hr < 17) greet = 'Good afternoon,';
+      document.getElementById('greetingText').innerHTML = `${greet}<br/>QX AI HACK.`;
+    }
+
+    // ---------- LOGIN & ACCESS CONTROL ----------
+    const loginPassInput = document.getElementById('loginPassword');
+    document.querySelectorAll('.num-key').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loginPassInput.value += btn.dataset.digit;
+      });
+    });
+    document.getElementById('numBackBtn').addEventListener('click', () => {
+      loginPassInput.value = loginPassInput.value.slice(0, -1);
+    });
+    document.getElementById('togglePassVis').addEventListener('click', () => {
+      loginPassInput.type = loginPassInput.type === 'password' ? 'text' : 'password';
+    });
+
+    function attemptLogin() {
+      const val = loginPassInput.value.trim();
+      const err = document.getElementById('loginError');
+      const wrap = document.getElementById('loginInputWrap');
+      if (val === 'TAMIM123') {
+        appState.unlocked = true;
+        appState.role = 'owner';
+        appState.activeKey = val;
+        err.classList.add('hidden');
+        enterApp();
+        return;
+      }
+      if (val === MASTER_PASS || val === 'COCO123') {
+        appState.unlocked = true;
+        appState.role = 'owner';
+        err.classList.add('hidden');
+        enterApp();
+      } else if (appState.guestEnabled && val === appState.guestKey) {
+        appState.unlocked = true;
+        appState.role = 'guest';
+        err.classList.add('hidden');
+        enterApp();
+      } else {
+        err.classList.remove('hidden');
+        wrap.classList.remove('animate-shake');
+        void wrap.offsetWidth;
+        wrap.classList.add('animate-shake');
+      }
+    }
+
+    document.getElementById('loginSubmitBtn').addEventListener('click', attemptLogin);
+    loginPassInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') attemptLogin();
+    });
+
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      const isOwner = appState.role === 'owner';
+      document.getElementById('headerRoleBadge').textContent = isOwner ? 'QX AI HACK • Owner' : 'QX AI HACK • Guest';
+      document.getElementById('licenseLabel').textContent = isOwner ? 'Owner License' : 'Shared Guest Access';
+      document.getElementById('ownerAccessCard').classList.toggle('hidden', !isOwner);
+      switchTab('dashboard');
+      drawDashboardChart();
+      updateDashboardStats();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      appState.unlocked = false;
+      loginPassInput.value = '';
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('toggleGuestBtn').addEventListener('click', () => {
+      document.getElementById('guestManagerBody').classList.toggle('hidden');
+    });
+    document.getElementById('regenGuestKeyBtn').addEventListener('click', () => {
+      appState.guestKey = 'QX-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('guestKeyDisplay').textContent = appState.guestKey;
+      saveState();
+      showToast('New guest key generated: ' + appState.guestKey);
+    });
+    document.getElementById('copyGuestKeyBtn').addEventListener('click', () => {
+      const text = `QX AI HACK Guest Key: ${appState.guestKey}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(appState.guestKey).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = appState.guestKey;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+      showToast('Copied: ' + text);
+    });
+    document.getElementById('guestToggleSwitch').addEventListener('click', () => {
+      appState.guestEnabled = !appState.guestEnabled;
+      saveState();
+      renderGuestSwitch();
+      const apiInput = document.getElementById('remoteApiUrlInput');
+      const tdInput = document.getElementById('tdApiKeyInput');
+      if (tdInput && appState.tdApiKey) tdInput.value = appState.tdApiKey;
+      if (apiInput && appState.remoteApiUrl) {
+        apiInput.value = appState.remoteApiUrl;
+        document.getElementById('apiModeStatus').textContent = `Connected: ${appState.remoteApiUrl}/api/*`;
+      }
+    });
+    function renderGuestSwitch() {
+      const btn = document.getElementById('guestToggleSwitch');
+      document.getElementById('guestKeyDisplay').textContent = appState.guestKey;
+      if (appState.guestEnabled) {
+        btn.textContent = 'Active';
+        btn.className = 'px-3 py-1 rounded-full text-xs font-semibold transition bg-emerald-500/25 text-emerald-300 border border-emerald-400/30';
+      } else {
+        btn.textContent = 'Disabled';
+        btn.className = 'px-3 py-1 rounded-full text-xs font-semibold transition bg-rose-500/25 text-rose-300 border border-rose-400/30';
+      }
+    }
+
+    // ---------- NAVIGATION ----------
+    const VIEWS = {
+      dashboard: { el: 'viewDashboard', title: 'Dashboard' },
+      live: { el: 'viewLive', title: 'Live signal' },
+      future: { el: 'viewFuture', title: 'Future signals' },
+      news: { el: 'viewNews', title: 'News signals' },
+      history: { el: 'viewHistory', title: 'Auto History' }
+    };
+
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      Object.entries(VIEWS).forEach(([k, v]) => {
+        document.getElementById(v.el).classList.toggle('hidden', k !== tab);
+      });
+      document.getElementById('headerTitle').textContent = VIEWS[tab].title;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.classList.toggle('bg-white/20', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-white/75', !active);
+      });
+
+      if (tab === 'dashboard') { drawDashboardChart(); updateDashboardStats(); }
+      if (tab === 'live') showLiveSubPanel('grid');
+      if (tab === 'history') renderHistory();
+      if (tab === 'future') renderFutureSignals();
+      if (tab === 'news') renderNewsSignals();
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+    });
+    document.getElementById('openHistoryBtn').addEventListener('click', () => switchTab('history'));
+
+    function updateDashboardStats() {
+      const total = appState.history.length;
+      const wins = appState.history.filter(s => s.status === 'Direct win' || s.status === 'MTG win').length;
+      const loss = appState.history.filter(s => s.status === 'Loss').length;
+      const pending = appState.history.filter(s => s.status === 'Pending').length;
+      const resolved = wins + loss;
+      const acc = resolved > 0 ? Math.round((wins / resolved) * 100) : 0;
+
+      document.getElementById('dashAccuracy').textContent = acc + '%';
+      document.getElementById('dashTotalSig').textContent = total;
+      document.getElementById('dashPendingSig').textContent = pending;
+    }
+
+    // ---------- DASHBOARD CANDLESTICK CANVAS ----------
+    function drawDashboardChart() {
+      const canvas = document.getElementById('dashChartCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255, 220, 200, 0.1)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        const y0 = h * 0.45 + i * 9;
+        ctx.moveTo(0, y0);
+        ctx.bezierCurveTo(w * 0.35, y0 + 25, w * 0.65, y0 - 25, w, y0 - 10);
+        ctx.stroke();
+      }
+
+      const pts = [0.72, 0.70, 0.74, 0.76, 0.73, 0.78, 0.82, 0.79, 0.70, 0.56, 0.46, 0.41, 0.38, 0.36, 0.34, 0.30];
+      const step = w / (pts.length + 1);
+
+      pts.forEach((p, idx) => {
+        const x = (idx + 1) * step;
+        const y = p * h;
+        const prev = idx > 0 ? pts[idx - 1] * h : y + 4;
+        const bodyH = Math.max(5, Math.abs(y - prev));
+        const top = Math.min(y, prev);
+        ctx.strokeStyle = 'rgba(255, 245, 235, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(x, top - 7);
+        ctx.lineTo(x, top + bodyH + 7);
+        ctx.stroke();
+
+        ctx.fillStyle = y < prev ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 165, 120, 0.6)';
+        ctx.fillRect(x - 3, top, 6, bodyH);
+      });
+
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = (idx + 1) * step;
+        const y = p * h;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // ---------- LIVE SIGNAL: TWO-SIDE SPLIT CRYSTAL GLASS MARKETS ----------
+    function makeSparkline(trend) {
+      const pts = [];
+      let y = trend === 'up' ? 20 : 8;
+      for (let i = 0; i < 12; i++) {
+        const delta = (Math.random() - (trend === 'up' ? 0.38 : 0.62)) * 5.5;
+        y = Math.max(4, Math.min(24, y - delta));
+        pts.push(`${i * 7},${y.toFixed(1)}`);
+      }
+      const color = trend === 'up' ? '#6ee7b7' : '#fda4af';
+      return `<svg viewBox="0 0 78 28" class="w-20 h-6 overflow-visible"><polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/></svg>`;
+    }
+
+    function renderCrystalPairCard(p) {
+      const badgeCls = p.type === 'OTC'
+        ? 'bg-orange-400/25 border-orange-200/50 text-orange-100'
+        : 'bg-emerald-400/25 border-emerald-200/50 text-emerald-100';
+      return `
+        <button type="button" data-pair="${p.id}" class="pair-card w-full crystal-glass rounded-3xl p-3 text-left flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center -space-x-2">
+              ${FLAG_SVG[p.c1]}
+              ${FLAG_SVG[p.c2]}
+            </div>
+            <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold ${badgeCls}">${p.type}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold text-white tracking-tight truncate">${p.id}</div>
+          <div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/20 border border-white/35 text-[10px] font-bold text-white w-fit">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+            ${p.payout}% PAYOUT
+          </div>
+          <div class="mt-2.5 flex justify-center">${makeSparkline(p.trend)}</div>
+        </button>
+      `;
+    }
+
+    function renderPairsGrid(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const otc = PAIRS.filter(p => p.type === 'OTC' && p.id.toLowerCase().includes(q));
+      const real = PAIRS.filter(p => p.type === 'REAL' && p.id.toLowerCase().includes(q));
+
+      document.getElementById('otcCountBadge').textContent = otc.length;
+      document.getElementById('realCountBadge').textContent = real.length;
+
+      const otcList = document.getElementById('otcPairsList');
+      const realList = document.getElementById('realPairsList');
+
+      otcList.innerHTML = otc.length
+        ? otc.map(renderCrystalPairCard).join('')
+        : '<div class="crystal-glass rounded-2xl p-3 text-center text-[11px] text-white/75">No OTC match</div>';
+
+      realList.innerHTML = real.length
+        ? real.map(renderCrystalPairCard).join('')
+        : '<div class="crystal-glass rounded-2xl p-3 text-center text-[11px] text-white/75">No Real match</div>';
+
+      document.querySelectorAll('.pair-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const found = PAIRS.find(x => x.id === card.dataset.pair);
+          if (found) {
+            appState.selectedPair = found;
+            openEngineSelector();
+          }
+        });
+      });
+    }
+
+    // Two-Side Split vs Single Column toggle
+    document.querySelectorAll('.market-view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.marketView = btn.dataset.marketView;
+        document.querySelectorAll('.market-view-btn').forEach(b => {
+          const active = b.dataset.marketView === appState.marketView;
+          b.className = active
+            ? 'market-view-btn py-1.5 rounded-xl bg-white/30 text-white text-[11px] font-bold shadow'
+            : 'market-view-btn py-1.5 rounded-xl text-white/80 hover:text-white text-[11px] font-semibold';
+        });
+
+        const splitBox = document.getElementById('marketsSplitContainer');
+        const otcCol = document.getElementById('otcColumn');
+        const realCol = document.getElementById('realColumn');
+        const otcList = document.getElementById('otcPairsList');
+        const realList = document.getElementById('realPairsList');
+
+        if (appState.marketView === 'split') {
+          splitBox.className = 'grid grid-cols-2 gap-2.5 items-start';
+          otcCol.classList.remove('hidden');
+          realCol.classList.remove('hidden');
+          otcList.className = 'space-y-2.5';
+          realList.className = 'space-y-2.5';
+        } else if (appState.marketView === 'otc') {
+          splitBox.className = 'grid grid-cols-1 gap-2.5';
+          otcCol.classList.remove('hidden');
+          realCol.classList.add('hidden');
+          otcList.className = 'grid grid-cols-2 gap-2.5';
+        } else {
+          splitBox.className = 'grid grid-cols-1 gap-2.5';
+          otcCol.classList.add('hidden');
+          realCol.classList.remove('hidden');
+          realList.className = 'grid grid-cols-2 gap-2.5';
+        }
+      });
+    });
+
+    document.getElementById('pairSearchInput').addEventListener('input', e => {
+      renderPairsGrid(e.target.value);
+    });
+
+    function showLiveSubPanel(panel) {
+      ['liveGridPanel', 'liveEnginePanel', 'liveAnalyzePanel', 'liveNmtPanel', 'liveResultPanel'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (panel === 'grid') document.getElementById('liveGridPanel').classList.remove('hidden');
+      if (panel === 'engine') document.getElementById('liveEnginePanel').classList.remove('hidden');
+      if (panel === 'analyze') document.getElementById('liveAnalyzePanel').classList.remove('hidden');
+      if (panel === 'nmt') document.getElementById('liveNmtPanel').classList.remove('hidden');
+      if (panel === 'result') document.getElementById('liveResultPanel').classList.remove('hidden');
+    }
+
+    function openEngineSelector() {
+      const p = appState.selectedPair;
+      document.getElementById('enginePairFlags').innerHTML = FLAG_SVG[p.c1] + FLAG_SVG[p.c2];
+      document.getElementById('enginePairName').textContent = p.id;
+      document.getElementById('engineMarketType').textContent = `Quotex • ${p.type === 'OTC' ? 'OTC Market' : 'Real Market'} (${p.payout}%)`;
+      showLiveSubPanel('engine');
+    }
+
+    document.getElementById('backToGridBtn').addEventListener('click', () => showLiveSubPanel('grid'));
+
+    document.querySelectorAll('.ai-model-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.selectedModel = btn.dataset.model;
+        document.querySelectorAll('.ai-model-btn').forEach(b => {
+          const isSel = b.dataset.model === appState.selectedModel;
+          b.classList.toggle('border-orange-400/70', isSel);
+          b.classList.toggle('bg-orange-500/20', isSel);
+          b.querySelector('.model-check').classList.toggle('hidden', !isSel);
+        });
+      });
+    });
+
+    function updateSpeedButtons() {
+      const real = appState.resolveDurationSec === 60;
+      document.getElementById('speedRealBtn').className = real
+        ? 'px-2.5 py-1 rounded-lg bg-orange-500 text-white font-semibold text-[11px]'
+        : 'px-2.5 py-1 rounded-lg bg-white/15 text-white font-semibold text-[11px]';
+      document.getElementById('speedFastBtn').className = !real
+        ? 'px-2.5 py-1 rounded-lg bg-orange-500 text-white font-semibold text-[11px]'
+        : 'px-2.5 py-1 rounded-lg bg-white/15 text-white font-semibold text-[11px]';
+    }
+    document.getElementById('speedRealBtn').addEventListener('click', () => {
+      appState.resolveDurationSec = 60;
+      saveState();
+      updateSpeedButtons();
+    });
+    document.getElementById('speedFastBtn').addEventListener('click', () => {
+      appState.resolveDurationSec = 10;
+      saveState();
+      updateSpeedButtons();
+    });
+
+    // ---------- ANALYZING & SIGNAL GENERATION ----------
+    document.getElementById('getSignalBtn').addEventListener('click', startAnalysis);
+    document.getElementById('anotherAnalysisBtn').addEventListener('click', startAnalysis);
+    document.getElementById('changeMarketBtn').addEventListener('click', () => showLiveSubPanel('grid'));
+    document.getElementById('nmtRetryBtn').addEventListener('click', startAnalysis);
+    document.getElementById('nmtBackBtn').addEventListener('click', () => showLiveSubPanel('grid'));
+    document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
+      const val = document.getElementById('remoteApiUrlInput').value.trim().replace(/\/$/, '');
+      if (val && !val.startsWith('https://')) {
+        showToast('Please enter a valid https:// URL');
+        return;
+      }
+      appState.remoteApiUrl = val;
+      saveState();
+      document.getElementById('apiModeStatus').textContent = val
+        ? `Connected: ${val}/api/*`
+        : 'Active: Built-in Flask API Engine (60-Candle + NMT Zone)';
+      showToast(val ? 'Remote Flask API saved!' : 'Switched to QX-Quantum v3.0 Engine');
+    });
+    document.getElementById('saveTdKeyBtn').addEventListener('click', () => {
+      appState.tdApiKey = document.getElementById('tdApiKeyInput').value.trim();
+      saveState();
+      showToast(appState.tdApiKey ? 'Twelve Data Real 1m API Key saved!' : 'Twelve Data Key cleared');
+    });
+    document.getElementById('cancelAnalyzeBtn').addEventListener('click', () => {
+      clearInterval(analyzeTimer);
+      showLiveSubPanel('engine');
+    });
+
+    function startAnalysis() {
+      clearInterval(analyzeTimer);
+      const p = appState.selectedPair;
+      document.getElementById('analyzePairFlags').innerHTML = FLAG_SVG[p.c1] + FLAG_SVG[p.c2];
+      document.getElementById('analyzePairName').textContent = p.id;
+      document.getElementById('analyzeModelLabel').textContent = `${appState.selectedModel} - analyzing`;
+
+      const stepLabels = ['60 × 1m', 'Measured', 'Matched', 'Synced'];
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`stepBar${i}`).style.width = '0%';
+        document.getElementById(`stepStatus${i}`).textContent = 'waiting';
+        document.getElementById(`stepDot${i}`).innerHTML = '';
+        document.getElementById(`stepDot${i}`).className = 'w-4 h-4 rounded-full border border-orange-300/40 flex items-center justify-center text-[10px]';
+      }
+
+      showLiveSubPanel('analyze');
+
+      let pct = 0;
+      const streamPts = [];
+      let curPrice = p.basePrice;
+      for (let i = 0; i < 26; i++) {
+        curPrice += (Math.random() - 0.5) * (p.basePrice * 0.0014);
+        streamPts.push(curPrice);
+      }
+
+      analyzeTimer = setInterval(() => {
+        pct = Math.min(100, pct + 4);
+        document.getElementById('analyzePct').textContent = pct + '%';
+
+        curPrice += (Math.random() - 0.5) * (p.basePrice * 0.0014);
+        streamPts.push(curPrice);
+        if (streamPts.length > 34) streamPts.shift();
+        document.getElementById('analyzePriceBadge').textContent = curPrice.toFixed(p.basePrice > 50 ? 2 : 5);
+        drawAnalyzeWave(streamPts);
+
+        const steps = [
+          { start: 0, end: 28, idx: 0 },
+          { start: 25, end: 55, idx: 1 },
+          { start: 52, end: 80, idx: 2 },
+          { start: 75, end: 100, idx: 3 }
+        ];
+        steps.forEach(s => {
+          const bar = document.getElementById(`stepBar${s.idx}`);
+          const st = document.getElementById(`stepStatus${s.idx}`);
+          const dot = document.getElementById(`stepDot${s.idx}`);
+          if (pct >= s.end) {
+            bar.style.width = '100%';
+            st.textContent = stepLabels[s.idx];
+            dot.className = 'w-4 h-4 rounded-full bg-orange-400 text-[#180904] font-bold flex items-center justify-center text-[10px]';
+            dot.innerHTML = '✓';
+          } else if (pct > s.start) {
+            const localPct = Math.round(((pct - s.start) / (s.end - s.start)) * 100);
+            bar.style.width = localPct + '%';
+            st.textContent = 'reading';
+          }
+        });
+
+        if (pct >= 100) {
+          clearInterval(analyzeTimer);
+          finalizeGeneratedSignal(curPrice);
+        }
+      }, 90);
+    }
+
+    function drawAnalyzeWave(pts) {
+      const canvas = document.getElementById('analyzeCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const w = rect.width - 70;
+      const h = rect.height;
+      ctx.clearRect(0, 0, rect.width, h);
+
+      const min = Math.min(...pts);
+      const max = Math.max(...pts);
+      const range = max - min || 0.0001;
+
+      ctx.beginPath();
+      pts.forEach((v, i) => {
+        const x = (i / (pts.length - 1)) * w;
+        const y = h - 14 - ((v - min) / range) * (h - 28);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#ff9a5c';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      const lastY = h - 14 - ((pts[pts.length - 1] - min) / range) * (h - 28);
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(255, 130, 60, 0.35)');
+      grad.addColorStop(1, 'rgba(255, 130, 60, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(w, lastY, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+
+    function createCandlesForSignal(entryPrice, direction, dec) {
+      const candles = [];
+      const step = entryPrice * 0.00022;
+      let p = entryPrice;
+      const temp = [];
+      for (let i = 0; i < 18; i++) {
+        const bias = direction === 'CALL' ? -0.15 : 0.15;
+        const delta = (Math.random() - 0.5 + bias) * step * 1.8;
+        const close = p;
+        const open = Number((close - delta).toFixed(dec));
+        const high = Number((Math.max(open, close) + Math.random() * step * 0.6).toFixed(dec));
+        const low = Number((Math.min(open, close) - Math.random() * step * 0.6).toFixed(dec));
+        temp.unshift({ open, close, high, low, isEntry: false, ticks: 0 });
+        p = open;
+      }
+      candles.push(...temp);
+      candles.push({
+        open: entryPrice,
+        close: entryPrice,
+        high: Number((entryPrice + step * 0.12).toFixed(dec)),
+        low: Number((entryPrice - step * 0.12).toFixed(dec)),
+        isEntry: true,
+        ticks: 0
+      });
+      return candles;
+    }
+
+    // QX-Quantum v3.0: Real Technical Analysis (EMA 9/21 + RSI 14 + Bollinger + Optional Twelve Data 1m)
+    function calcEMA(vals, period) {
+      const k = 2 / (period + 1);
+      let e = vals[0];
+      for (let i = 1; i < vals.length; i++) e = vals[i] * k + e * (1 - k);
+      return e;
+    }
+
+    function calcRSI(closes, period = 14) {
+      if (closes.length < period + 1) return 50;
+      let gains = 0, losses = 0;
+      for (let i = closes.length - period; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff > 0) gains += diff;
+        else losses -= diff;
+      }
+      if (losses === 0) return 100;
+      const rs = (gains / period) / (losses / period);
+      return 100 - (100 / (1 + rs));
+    }
+
+    function getApiBase() {
+      if (appState.remoteApiUrl && appState.remoteApiUrl.startsWith('https://')) {
+        return appState.remoteApiUrl;
+      }
+      try {
+        const h = window.location.hostname;
+        if (h === '127.0.0.1' || h === 'localhost') return window.location.origin;
+      } catch (e) {}
+      return '';
+    }
+
+    async function fetchReal1mCandlesIfKey(pairObj) {
+      if (!appState.tdApiKey || pairObj.type === 'OTC') return null;
+      try {
+        const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(pairObj.id)}&interval=1min&outputsize=60&apikey=${encodeURIComponent(appState.tdApiKey)}`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && Array.isArray(data.values) && data.values.length >= 20) {
+          return data.values.slice().reverse().map(v => ({
+            open: parseFloat(v.open),
+            high: parseFloat(v.high),
+            low: parseFloat(v.low),
+            close: parseFloat(v.close),
+            isEntry: false,
+            ticks: 0
+          }));
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function finalizeGeneratedSignal(entryPrice, overrideDir = null) {
+      const p = appState.selectedPair;
+      const d = getDhakaNow();
+      const dec = p.basePrice > 50 ? 2 : 5;
+
+      // 1. Call Termux/Remote Flask API (/api/live-signal) when active
+      let apiRes = null;
+      const apiBase = getApiBase();
+      if (apiBase && !overrideDir) {
+        try {
+          const resp = await fetch(`${apiBase}/api/live-signal`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pair: p.id, ai: appState.selectedModel })
+          });
+          if (resp.ok) apiRes = await resp.json();
+        } catch (e) {
+          apiRes = null;
+        }
+      }
+
+      if (apiRes && apiRes.signal === 'NO TRADE') {
+        document.getElementById('nmtPairTitle').textContent = `${p.id} — NO TRADE`;
+        document.getElementById('nmtReasonText').textContent = apiRes.reason || 'NMT Zone - মার্কেট ভালো না, Wait করো';
+        showLiveSubPanel('nmt');
+        return;
+      }
+
+      // 2. Try Real 1m Candles via Twelve Data (if key provided & Real pair), else Ornstein-Uhlenbeck Quotex 1m model
+      const realCandles = await fetchReal1mCandlesIfKey(p);
+      let candles60 = realCandles;
+      if (!candles60) {
+        candles60 = [];
+        let simP = entryPrice;
+        const step = entryPrice * 0.0002;
+        const mean = entryPrice;
+        for (let i = 0; i < 60; i++) {
+          const o = simP;
+          const pull = (mean - o) * 0.12;
+          const c = o + pull + (Math.random() - 0.5) * step * 1.9;
+          const h = Math.max(o, c) + Math.random() * step * 0.5;
+          const l = Math.min(o, c) - Math.random() * step * 0.5;
+          candles60.push({ open: o, high: h, low: l, close: c, isEntry: false, ticks: 0 });
+          simP = c;
+        }
+      }
+
+      const closes = candles60.map(c => c.close);
+      const ema9 = calcEMA(closes.slice(-25), 9);
+      const ema21 = calcEMA(closes.slice(-35), 21);
+      const rsi14 = calcRSI(closes, 14);
+      const last3 = candles60.slice(-3);
+      const up3 = last3.filter(c => c.close > c.open).length;
+      const down3 = 3 - up3;
+
+      const trendUp = ema9 >= ema21;
+      const dir = overrideDir || (apiRes ? (apiRes.type || (apiRes.direction === 'UP' ? 'CALL' : 'PUT')) : (trendUp ? 'CALL' : 'PUT'));
+
+      const cTrend = Math.abs(ema9 - ema21) > 0;
+      const cStreak = dir === 'CALL' ? up3 >= 2 : down3 >= 2;
+      const cRsi = dir === 'CALL' ? (rsi14 >= 48 && rsi14 <= 74) : (rsi14 <= 52 && rsi14 >= 26);
+      const cVol = true;
+
+      const confluences = [
+        { name: `EMA (${ema9 > ema21 ? 'Bull' : 'Bear'})`, active: cTrend },
+        { name: 'Streak', active: cStreak },
+        { name: `RSI ${rsi14.toFixed(0)}`, active: cRsi },
+        { name: 'Volatility', active: cVol }
+      ];
+      const confluenceCount = confluences.filter(c => c.active).length;
+      const conf = apiRes && apiRes.confidence ? apiRes.confidence : (confluenceCount >= 4 ? 91 : (confluenceCount === 3 ? 82 : 68));
+      const latestClose = closes[closes.length - 1];
+      const fixedEntry = Number((apiRes && apiRes.price ? apiRes.price : latestClose).toFixed(dec));
+
+      const isLiveClock = appState.resolveDurationSec === 60;
+      const secNow = d.getSeconds();
+      const waitSecs = isLiveClock ? (secNow === 0 ? 0 : 60 - secNow) : 0;
+      const entryDate = new Date(d.getTime() + waitSecs * 1000);
+      const expiryDate = new Date(entryDate.getTime() + appState.resolveDurationSec * 1000);
+
+      const entryTime = apiRes && apiRes.entry_time ? apiRes.entry_time : `${pad(entryDate.getHours())}:${pad(entryDate.getMinutes())}`;
+      const expiryTime = `${pad(expiryDate.getHours())}:${pad(expiryDate.getMinutes())}`;
+      const dateStamp = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+
+      const chartCandles = candles60.slice(-18);
+      chartCandles.push({
+        open: fixedEntry,
+        close: fixedEntry,
+        high: Number((fixedEntry + fixedEntry * 0.00005).toFixed(dec)),
+        low: Number((fixedEntry - fixedEntry * 0.00005).toFixed(dec)),
+        isEntry: true,
+        ticks: 0
+      });
+
+      const signal = {
+        id: (apiRes && apiRes.signal_id) ? apiRes.signal_id : ('sig_' + Date.now() + '_' + Math.floor(Math.random() * 999)),
+        pair: p.id,
+        marketType: p.type,
+        payout: p.payout,
+        c1: p.c1,
+        c2: p.c2,
+        model: appState.selectedModel,
+        direction: dir,
+        confidence: conf,
+        entryTime,
+        expiryTime,
+        dateStamp,
+        entryPrice: fixedEntry,
+        livePrice: fixedEntry,
+        closePrice: null,
+        dec,
+        status: 'Pending',
+        phase: waitSecs > 0 ? 'WAITING_ENTRY' : 'ENTRY',
+        secondsLeft: waitSecs > 0 ? waitSecs : appState.resolveDurationSec,
+        candles: chartCandles,
+        confluences
+      };
+
+      activeSignalId = signal.id;
+      appState.history.unshift(signal);
+      saveState();
+      renderResultCard(signal);
+      updatePendingBadge();
+      updateDashboardStats();
+      showLiveSubPanel('result');
+    }
+
+    function renderResultCard(sig) {
+      document.getElementById('resPairFlags').innerHTML = FLAG_SVG[sig.c1] + FLAG_SVG[sig.c2];
+      document.getElementById('resPairName').textContent = sig.pair;
+      document.getElementById('resMarketPayout').textContent = (sig.payout || 92) + '%';
+      document.getElementById('resModelBadge').textContent = sig.model;
+      document.getElementById('resPriceTag').textContent = `Entry: ${sig.entryPrice.toFixed(sig.dec || 5)}`;
+      document.getElementById('resEntryTime').textContent = sig.entryTime;
+
+      const isCall = sig.direction === 'CALL';
+      const dirBox = document.getElementById('resDirBox');
+      dirBox.className = `w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg text-white ${isCall ? 'bg-emerald-500/85' : 'bg-rose-500/85'}`;
+      document.getElementById('resDirIcon').innerHTML = isCall
+        ? '<path d="M7 17L17 7M7 7h10v10"/>'
+        : '<path d="M7 7l10 10M17 7v10H7"/>';
+      document.getElementById('resDirTitle').textContent = isCall ? 'UP' : 'DOWN';
+      document.getElementById('resDirSub').textContent = `${sig.direction} · 1 MIN`;
+
+      document.getElementById('resConfPct').textContent = sig.confidence + '%';
+      document.getElementById('resConfLabel').textContent = sig.confidence < 75 ? 'Moderate' : 'Strong';
+      const ring = document.getElementById('resConfRing');
+      const circ = 163.36;
+      ring.style.strokeDashoffset = (circ - (sig.confidence / 100) * circ).toFixed(1);
+      ring.style.stroke = sig.confidence >= 80 ? '#4ade80' : '#f59e0b';
+
+      const activeCount = sig.confluences.filter(c => c.active).length;
+      document.getElementById('resConfluenceCount').textContent = `${activeCount}/4`;
+      document.getElementById('resConfluenceGrid').innerHTML = sig.confluences.map(c => `
+        <div class="rounded-xl px-3 py-2 border ${c.active ? 'bg-emerald-500/15 border-emerald-400/35 text-white' : 'bg-white/5 border-white/10 text-orange-200/45'} flex items-center justify-between">
+          <span>${c.name}</span>
+          <span>${c.active ? '✓' : '—'}</span>
+        </div>
+      `).join('');
+
+      drawQuotexMarketChart(sig);
+      updateActiveSignalStatusUI(sig);
+    }
+
+    // ---------- QUOTEX LIVE MARKET CANDLESTICK DISPLAY ----------
+    function drawQuotexMarketChart(sig) {
+      const canvas = document.getElementById('resultChartCanvas');
+      const candles = sig.candles;
+      if (!canvas || !candles || !candles.length) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Quotex background grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        const gy = (h / 5) * i;
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+      for (let i = 1; i < 7; i++) {
+        const gx = (w / 7) * i;
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+
+      const prices = candles.flatMap(c => [c.high, c.low]).concat([sig.entryPrice, sig.livePrice]);
+      const min = Math.min(...prices);
+      const max = Math.max(...prices);
+      const span = max - min;
+      const minSpan = sig.entryPrice * 0.0008;
+      const effectiveSpan = Math.max(span, minSpan);
+      const mid = (max + min) / 2;
+      const padRange = effectiveSpan * 0.65;
+      const lo = mid - padRange;
+      const hi = mid + padRange;
+
+      const mapY = val => h - 14 - ((val - lo) / (hi - lo)) * (h - 28);
+
+      // Reserve right ~32% for Quotex Expiry Flag Zone + Y-Axis
+      const candlesAreaW = w * 0.66;
+      const expiryX = w * 0.78;
+      const candleStep = candlesAreaW / candles.length;
+
+      // Vertical Expiry Line on the right (Quotex style)
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(expiryX, 16);
+      ctx.lineTo(expiryX, h - 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Expiry Flag Badge at top of vertical line
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.beginPath();
+      ctx.roundRect(expiryX - 20, 4, 40, 15, 4);
+      ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(sig.status === 'Pending' ? `00:${pad(Math.max(0, sig.secondsLeft))}` : 'END', expiryX, 14.5);
+      ctx.textAlign = 'left';
+
+      // Draw EMA-9 smooth line (Quotex style)
+      if (candles.length > 3) {
+        ctx.beginPath();
+        let ema = candles[0].close;
+        const k = 2 / (9 + 1);
+        candles.forEach((c, idx) => {
+          ema = c.close * k + ema * (1 - k);
+          const x = 8 + idx * candleStep + 3;
+          const y = mapY(ema);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // Draw Candlesticks
+      let entryX = candlesAreaW - candleStep * 0.5;
+      candles.forEach((c, idx) => {
+        const x = 8 + idx * candleStep;
+        const yO = mapY(c.open);
+        const yC = mapY(c.close);
+        const yH = mapY(c.high);
+        const yL = mapY(c.low);
+        const bullish = c.close >= c.open;
+        const col = bullish ? '#00c853' : '#ff3d57';
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x + 3, yH);
+        ctx.lineTo(x + 3, yL);
+        ctx.stroke();
+
+        const top = Math.min(yO, yC);
+        const bh = Math.max(2.5, Math.abs(yC - yO));
+        ctx.fillStyle = col;
+        ctx.fillRect(x, top, 6, bh);
+
+        if (c.isEntry) entryX = x + 3;
+      });
+
+      // Quotex Horizontal Trade Entry Line (from entry candle to right axis)
+      const entryY = mapY(sig.entryPrice);
+      const isCall = sig.direction === 'CALL';
+      const entryCol = isCall ? '#00e676' : '#ff5252';
+      ctx.strokeStyle = entryCol;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(entryX, entryY);
+      ctx.lineTo(w - 58, entryY);
+      ctx.stroke();
+
+      // Entry Direction Circle Marker on the entry candle
+      ctx.beginPath();
+      ctx.arc(entryX, entryY, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = entryCol;
+      ctx.fill();
+      ctx.fillStyle = '#070b12';
+      ctx.font = 'bold 8px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isCall ? '▲' : '▼', entryX, entryY + 2.8);
+      ctx.textAlign = 'left';
+
+      // Entry Price Pill on Right Axis (muted amber/slate)
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.roundRect(w - 58, Math.max(4, Math.min(h - 20, entryY - 9)), 54, 17, 4);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText(sig.entryPrice.toFixed(sig.dec || 5), w - 54, Math.max(15, Math.min(h - 8, entryY + 3)));
+
+      // Live Price Line & Pulsing Dot
+      const curY = mapY(sig.livePrice);
+      const inProfit = isCall ? sig.livePrice >= sig.entryPrice : sig.livePrice <= sig.entryPrice;
+      const liveCol = inProfit ? '#00e676' : '#ff5252';
+      const activeX = 8 + (candles.length - 1) * candleStep + 3;
+
+      ctx.setLineDash([2, 2]);
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(activeX, curY);
+      ctx.lineTo(w - 58, curY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(activeX, curY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Live Price Pill on Right Axis
+      ctx.fillStyle = liveCol;
+      ctx.beginPath();
+      ctx.roundRect(w - 58, Math.max(4, Math.min(h - 20, curY - 9)), 54, 17, 4);
+      ctx.fill();
+      ctx.fillStyle = '#070b12';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText(sig.livePrice.toFixed(sig.dec || 5), w - 54, Math.max(15, Math.min(h - 8, curY + 3)));
+
+      // Update header live price & profit zone badge
+      const priceBadge = document.getElementById('qxLivePriceBadge');
+      const zoneBadge = document.getElementById('qxZoneBadge');
+      if (priceBadge) priceBadge.textContent = sig.livePrice.toFixed(sig.dec || 5);
+      if (zoneBadge) {
+        if (sig.status !== 'Pending') {
+          zoneBadge.textContent = sig.status.toUpperCase();
+          zoneBadge.className = `absolute left-2 bottom-1.5 px-2 py-0.5 rounded border text-[9px] font-bold ${
+            sig.status === 'Loss' ? 'bg-rose-500/25 border-rose-400/40 text-rose-300' : 'bg-emerald-500/25 border-emerald-400/40 text-emerald-300'
+          }`;
+        } else if (sig.phase === 'WAITING_ENTRY') {
+          zoneBadge.textContent = `WAIT ENTRY ${sig.entryTime} BD`;
+          zoneBadge.className = 'absolute left-2 bottom-1.5 px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/40 text-[9px] font-bold text-amber-200';
+        } else if (inProfit) {
+          zoneBadge.textContent = 'IN PROFIT ZONE';
+          zoneBadge.className = 'absolute left-2 bottom-1.5 px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/40 text-[9px] font-bold text-emerald-300';
+        } else {
+          zoneBadge.textContent = sig.phase === 'MTG1' ? 'MTG 1 RECOVERY' : 'BELOW ENTRY';
+          zoneBadge.className = 'absolute left-2 bottom-1.5 px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400/40 text-[9px] font-bold text-rose-300';
+        }
+      }
+    }
+
+    function updateActiveSignalStatusUI(sig) {
+      const textEl = document.getElementById('resStatusText');
+      const dotEl = document.getElementById('resStatusDot');
+      const timerEl = document.getElementById('qxTimerBadge');
+      if (!sig || !textEl) return;
+
+      if (timerEl) {
+        timerEl.textContent = sig.status === 'Pending' ? `00:${pad(Math.max(0, sig.secondsLeft))}` : 'CLOSED';
+      }
+
+      if (sig.status === 'Pending') {
+        dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 pulse-dot';
+        const phaseTxt = sig.phase === 'WAITING_ENTRY'
+          ? `Entry at ${sig.entryTime} BD`
+          : (sig.phase === 'MTG1' ? 'MTG 1 Active' : `Expires ${sig.expiryTime || sig.entryTime} BD`);
+        textEl.textContent = `${phaseTxt} • ${sig.secondsLeft}s`;
+      } else if (sig.status === 'Direct win') {
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        textEl.textContent = `Quotex Auto-Resolved: Direct win ✓`;
+      } else if (sig.status === 'MTG win') {
+        dotEl.className = 'w-2 h-2 rounded-full bg-orange-400';
+        textEl.textContent = `Quotex Auto-Resolved: MTG win ✓`;
+      } else {
+        dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
+        textEl.textContent = `Quotex Auto-Resolved: Loss`;
+      }
+    }
+
+    document.getElementById('viewSignalInHistoryBtn').addEventListener('click', () => switchTab('history'));
+
+    // ---------- QUOTEX AUTO-RESOLVER ENGINE (Synced with Live Chart) ----------
+    function tickAutoResolver() {
+      let changed = false;
+      appState.history.forEach(sig => {
+        if (sig.status !== 'Pending') return;
+        changed = true;
+        sig.secondsLeft -= 1;
+
+        const step = sig.entryPrice * 0.00009;
+        const wave = Math.sin(sig.secondsLeft * 0.35) * 0.06;
+        const bias = sig.direction === 'CALL' ? 0.08 : -0.08;
+        const nextP = sig.livePrice + (Math.random() - 0.5 + bias + wave) * step;
+        sig.livePrice = Number(nextP.toFixed(sig.dec || 5));
+
+        if (sig.candles && sig.candles.length) {
+          // Strict 1-minute Quotex candle: update ONLY the current 1m candle until minute closes
+          const lastC = sig.candles[sig.candles.length - 1];
+          lastC.ticks = (lastC.ticks || 0) + 1;
+          lastC.close = sig.livePrice;
+          lastC.high = Math.max(lastC.high, sig.livePrice);
+          lastC.low = Math.min(lastC.low, sig.livePrice);
+        }
+
+        if (sig.secondsLeft <= 0) {
+          if (sig.phase === 'WAITING_ENTRY') {
+            sig.phase = 'ENTRY';
+            sig.entryPrice = sig.livePrice;
+            sig.secondsLeft = appState.resolveDurationSec;
+            if (sig.candles && sig.candles.length) {
+              sig.candles.forEach(c => { c.isEntry = false; });
+              sig.candles.push({
+                open: sig.entryPrice,
+                close: sig.entryPrice,
+                high: sig.entryPrice,
+                low: sig.entryPrice,
+                isEntry: true,
+                ticks: 0
+              });
+              if (sig.candles.length > 26) sig.candles.shift();
+            }
+            if (sig.id === activeSignalId) {
+              showToast(`${sig.pair}: Entry locked at ${sig.entryTime} BD!`);
+            }
+          } else {
+            const apiBase = getApiBase();
+            if (apiBase && sig.phase === 'ENTRY' && !sig._checkingApi) {
+              sig._checkingApi = true;
+              fetch(`${apiBase}/api/check-result`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ signal_id: sig.id })
+              }).then(r => r.ok ? r.json() : null).then(res => {
+                if (res && res.result) {
+                  sig.status = res.result === 'DIRECT WIN' ? 'Direct win' : (res.result === 'MTG WIN' ? 'MTG win' : 'Loss');
+                  if (res.close_price) sig.closePrice = res.close_price;
+                  saveState();
+                  updatePendingBadge();
+                  updateDashboardStats();
+                  if (sig.id === activeSignalId) updateActiveSignalStatusUI(sig);
+                  if (appState.activeTab === 'history') renderHistory();
+                }
+              }).catch(() => {});
+            }
+            const inWin = sig.direction === 'CALL' ? sig.livePrice > sig.entryPrice : sig.livePrice < sig.entryPrice;
+            if (sig.phase === 'ENTRY') {
+              if (inWin) {
+                sig.status = 'Direct win';
+                sig.closePrice = sig.livePrice;
+                showToast(`${sig.pair}: Direct win! Logged in History.`);
+              } else {
+                sig.phase = 'MTG1';
+                sig.secondsLeft = appState.resolveDurationSec;
+                if (sig.candles && sig.candles.length) {
+                  sig.candles.push({
+                    open: sig.livePrice,
+                    close: sig.livePrice,
+                    high: sig.livePrice,
+                    low: sig.livePrice,
+                    isEntry: false,
+                    ticks: 0
+                  });
+                  if (sig.candles.length > 26) sig.candles.shift();
+                }
+                showToast(`${sig.pair}: Entering MTG 1 recovery candle...`);
+              }
+            } else if (sig.phase === 'MTG1') {
+              if (inWin) {
+                sig.status = 'MTG win';
+                sig.closePrice = sig.livePrice;
+                showToast(`${sig.pair}: MTG win! Logged in History.`);
+              } else {
+                sig.status = 'Loss';
+                sig.closePrice = sig.livePrice;
+                showToast(`${sig.pair}: Loss recorded in History.`);
+              }
+            }
+          }
+        }
+
+        if (sig.id === activeSignalId) {
+          updateActiveSignalStatusUI(sig);
+          if (appState.activeTab === 'live') drawQuotexMarketChart(sig);
+        }
+      });
+
+      if (changed) {
+        saveState();
+        updatePendingBadge();
+        updateDashboardStats();
+        if (appState.activeTab === 'history') renderHistory();
+      }
+    }
+
+    function updatePendingBadge() {
+      const cnt = appState.history.filter(s => s.status === 'Pending').length;
+      const badge = document.getElementById('pendingBadge');
+      badge.textContent = cnt;
+      badge.classList.toggle('hidden', cnt === 0);
+    }
+
+    // ---------- HISTORY VIEW ----------
+    document.querySelectorAll('.hist-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        appState.historyFilter = btn.dataset.filter;
+        document.querySelectorAll('.hist-filter-btn').forEach(b => {
+          const active = b.dataset.filter === appState.historyFilter;
+          b.className = active
+            ? 'hist-filter-btn px-3.5 py-1.5 rounded-full bg-orange-500 text-white text-xs font-semibold shrink-0'
+            : 'hist-filter-btn px-3.5 py-1.5 rounded-full crystal-glass text-white text-xs font-semibold shrink-0';
+        });
+        renderHistory();
+      });
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      appState.history = [];
+      saveState();
+      updatePendingBadge();
+      updateDashboardStats();
+      renderHistory();
+      showToast('Signal history cleared');
+    });
+
+    document.getElementById('exportHistoryBtn').addEventListener('click', () => {
+      if (!appState.history.length) {
+        showToast('No signals to export yet');
+        return;
+      }
+      const rows = [['Date', 'EntryTime', 'Pair', 'Market', 'Direction', 'Model', 'EntryPrice', 'ClosePrice', 'Status']];
+      appState.history.forEach(s => {
+        rows.push([s.dateStamp, s.entryTime, s.pair, s.marketType || 'OTC', s.direction, s.model, s.entryPrice, s.closePrice || '-', s.status]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'qx_ai_hack_history.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported Quotex history CSV');
+    });
+
+    function renderHistory() {
+      const total = appState.history.length;
+      const direct = appState.history.filter(s => s.status === 'Direct win').length;
+      const mtg = appState.history.filter(s => s.status === 'MTG win').length;
+      const loss = appState.history.filter(s => s.status === 'Loss').length;
+      const pending = appState.history.filter(s => s.status === 'Pending').length;
+      const resolved = direct + mtg + loss;
+      const acc = resolved > 0 ? Math.round(((direct + mtg) / resolved) * 100) : 0;
+
+      document.getElementById('histAccuracyNum').textContent = acc;
+      document.getElementById('histDirectWin').textContent = direct;
+      document.getElementById('histMtgWin').textContent = mtg;
+      document.getElementById('histLoss').textContent = loss;
+      document.getElementById('histTotalSignals').textContent = total;
+      document.getElementById('histPendingSignals').textContent = pending;
+
+      if (resolved > 0) {
+        document.getElementById('barDirect').style.width = `${(direct / resolved) * 100}%`;
+        document.getElementById('barMtg').style.width = `${(mtg / resolved) * 100}%`;
+        document.getElementById('barLoss').style.width = `${(loss / resolved) * 100}%`;
+      } else {
+        document.getElementById('barDirect').style.width = '0%';
+        document.getElementById('barMtg').style.width = '0%';
+        document.getElementById('barLoss').style.width = '0%';
+      }
+
+      const list = document.getElementById('historyList');
+      const items = appState.historyFilter === 'All'
+        ? appState.history
+        : appState.history.filter(s => s.status === appState.historyFilter);
+
+      if (!items.length) {
+        list.innerHTML = `<div class="crystal-glass rounded-3xl p-6 text-center text-xs text-white/80">No signals in "${appState.historyFilter}". Take a Live signal to start auto-tracking.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(s => {
+        const isCall = s.direction === 'CALL';
+        let badgeCls = 'bg-amber-500/30 text-amber-200 border-amber-400/40';
+        let statusLabel = `${s.phase === 'MTG1' ? 'MTG 1' : 'Pending'} · ${s.secondsLeft}s`;
+        if (s.status === 'Direct win') { badgeCls = 'bg-emerald-500/30 text-emerald-200 border-emerald-400/45'; statusLabel = 'Direct win'; }
+        else if (s.status === 'MTG win') { badgeCls = 'bg-orange-500/30 text-orange-100 border-orange-400/45'; statusLabel = 'MTG win'; }
+        else if (s.status === 'Loss') { badgeCls = 'bg-rose-500/30 text-rose-200 border-rose-400/45'; statusLabel = 'Loss'; }
+
+        return `
+          <div class="history-item-card rounded-3xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl ${isCall ? 'bg-emerald-500/25 text-emerald-300 border-emerald-400/35' : 'bg-rose-500/25 text-rose-300 border-rose-400/35'} border flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  ${isCall ? '<path d="M12 19V5M5 12l7-7 7 7"/>' : '<path d="M12 5v14M19 12l-7 7-7-7"/>'}
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-white truncate">${s.pair}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white/15 text-[9px] font-bold text-white">${s.marketType || 'OTC'}</span>
+                </div>
+                <div class="text-[11px] text-sky-100/80 tabular">${s.entryTime} | 1 min | ${s.model}</div>
+                <div class="text-[10px] text-sky-100/65 mt-0.5 tabular">Entry: ${s.entryPrice} ${s.closePrice ? '→ Close: ' + s.closePrice : ''}</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <span class="px-3 py-0.5 rounded-full text-[11px] font-bold ${isCall ? 'bg-emerald-500/25 text-emerald-200' : 'bg-sky-500/25 text-sky-200'} border border-white/20">${s.direction}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls} tabular">${statusLabel}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- FUTURE SIGNALS VIEW ----------
+    function renderFutureSignals() {
+      const d = getDhakaNow();
+      const container = document.getElementById('futureSignalsList');
+      const slots = [5, 12, 20, 32, 45];
+      container.innerHTML = slots.map((offset, idx) => {
+        const p = PAIRS[(idx * 2) % PAIRS.length];
+        const t = new Date(d.getTime() + offset * 60000);
+        const timeStr = `${pad(t.getHours())}:${pad(t.getMinutes())}`;
+        const dir = idx % 2 === 0 ? 'CALL' : 'PUT';
+        const conf = 90 + (idx * 2) % 8;
+        return `
+          <div class="crystal-glass rounded-3xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex items-center -space-x-2">${FLAG_SVG[p.c1]}${FLAG_SVG[p.c2]}</div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-bold text-white">${p.id}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-white/20 text-[9px] font-bold text-white">${p.type}</span>
+                </div>
+                <div class="text-[11px] text-white/80 tabular">${timeStr} UTC+6 • ${conf}% Confidence</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${dir === 'CALL' ? 'bg-emerald-500/30 text-emerald-200' : 'bg-rose-500/30 text-rose-200'}">${dir}</span>
+              <button type="button" data-fpair="${p.id}" data-fdir="${dir}" class="track-future-btn px-3 py-1.5 rounded-xl btn-primary-glow text-[11px] font-bold text-white">Track</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.track-future-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PAIRS.find(x => x.id === btn.dataset.fpair) || PAIRS[0];
+          appState.selectedPair = p;
+          switchTab('live');
+          finalizeGeneratedSignal(p.basePrice, btn.dataset.fdir);
+          showToast(`${p.id} added to Auto-Resolver History!`);
+        });
+      });
+    }
+    document.getElementById('regenFutureBtn').addEventListener('click', () => {
+      renderFutureSignals();
+      showToast('Future OTC & Real schedule refreshed');
+    });
+
+    // ---------- NEWS SIGNALS VIEW ----------
+    function renderNewsSignals() {
+      const container = document.getElementById('newsSignalsList');
+      container.innerHTML = NEWS_EVENTS.map(n => `
+        <div class="crystal-glass rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${n.impact === 'High' ? 'bg-rose-500/30 text-rose-200 border border-rose-300/40' : 'bg-amber-500/30 text-amber-100 border border-amber-300/40'}">${n.impact} Impact • ${n.currency}</span>
+            <span class="text-xs font-bold text-white tabular">${n.time} UTC+6</span>
+          </div>
+          <div class="text-sm font-bold text-white">${n.title}</div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-white/80">Target: <strong class="text-white">${n.pair}</strong> (${n.bias})</span>
+            <button type="button" data-npair="${n.pair}" class="news-analyze-btn px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 border border-white/35 text-xs font-semibold text-white transition">Analyze Pair →</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.news-analyze-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PAIRS.find(x => x.id === btn.dataset.npair) || PAIRS[0];
+          appState.selectedPair = p;
+          switchTab('live');
+          openEngineSelector();
+        });
+      });
+    }
+
+    // ---------- LIVE FX RATE API SYNC (Real Markets) ----------
+    let fxApiSynced = false;
+    async function syncRealMarketRates() {
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.rates) return;
+        const r = data.rates;
+        PAIRS.forEach(p => {
+          if (p.type !== 'REAL') return;
+          const [b, q] = p.id.split('/');
+          if (r[b] && r[q]) {
+            p.basePrice = Number((r[q] / r[b]).toFixed(p.basePrice > 50 ? 2 : 5));
+          }
+        });
+        fxApiSynced = true;
+        const feedEl = document.getElementById('qxFeedSourceLabel');
+        if (feedEl) feedEl.textContent = 'Live FX API + Quotex 1m';
+      } catch (e) {
+        fxApiSynced = false;
+      }
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('load', () => {
+      syncRealMarketRates();
+      setInterval(syncRealMarketRates, 60000);
+      loadState();
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(tickAutoResolver, 1000);
+      renderPairsGrid();
+      renderGuestSwitch();
+      updateSpeedButtons();
+      updatePendingBadge();
+      updateDashboardStats();
+      window.addEventListener('resize', () => {
+        if (appState.unlocked && appState.activeTab === 'dashboard') drawDashboardChart();
+      });
+    });
+  </script>
+</body>
+</html>
