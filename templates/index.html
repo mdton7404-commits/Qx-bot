@@ -1,102 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>QXAIHEK — Quotex Live Signal Bot</title>
-<style>
-  :root { --accent:#00e676; --accent-grad:linear-gradient(135deg,#00e676 0%,#009e49 100%); --glass:rgba(255,255,255,0.06); --glass-border:rgba(0,230,118,0.28); --green:#00e676; --red:#ff3d57; --orange:#ffab40; --text-muted:rgba(200,255,225,0.72); }
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;}
-  body{background:radial-gradient(circle at top center,#0c3b18 0%,#041408 55%,#000 100%);color:#fff;min-height:100vh;display:flex;justify-content:center;}
-  .app-shell{width:100%;max-width:440px;min-height:100vh;padding-bottom:84px;}
-  .hidden{display:none!important;}
-  .glass{background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:20px;}
-  .btn-orange{background:var(--accent-grad);border:none;color:#031207;font-weight:800;padding:14px;border-radius:14px;width:100%;cursor:pointer;}
-  .btn-outline{background:rgba(255,255,255,0.08);border:1px solid var(--glass-border);color:#fff;font-weight:600;padding:10px 14px;border-radius:12px;cursor:pointer;}
-  .input-box{width:100%;background:rgba(0,0,0,0.45);border:1px solid var(--glass-border);border-radius:14px;padding:13px;color:#fff;margin-top:8px;outline:none;}
-  .top-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;position:sticky;top:0;background:rgba(3,18,7,0.9);z-index:20;}
-  .page{padding:14px 16px;}.row-between{display:flex;align-items:center;justify-content:space-between;}.mt-3{margin-top:12px;}.mb-2{margin-bottom:8px;}.muted{color:var(--text-muted);font-size:12px;}
-  .market-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.market-card{padding:12px;cursor:pointer;}.ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}
-  .ai-btn{padding:9px 4px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid var(--glass-border);color:#fff;font-size:12px;text-align:center;cursor:pointer;}.ai-btn.active{background:var(--accent-grad);color:#031207;font-weight:800;}
-  .badge{display:inline-block;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;}.b-win{background:rgba(0,230,118,0.18);color:var(--green);}.b-mtg{background:rgba(255,171,64,0.2);color:var(--orange);}.b-loss{background:rgba(255,61,87,0.2);color:var(--red);}.b-run{background:rgba(255,255,255,0.12);color:#fff;}
-  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(3,18,7,0.95);border-top:1px solid var(--glass-border);display:flex;justify-content:space-around;padding:12px 0;}
-  .nav-item{font-size:12px;color:var(--text-muted);cursor:pointer;}.nav-item.active{color:var(--green);font-weight:700;}.list-item{padding:12px;margin-bottom:8px;}
-</style>
-</head>
-<body>
-<div class="app-shell">
-  <div id="loginScreen" class="page" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;">
-    <div style="text-align:center;margin-bottom:20px;">
-      <div style="width:88px;height:88px;margin:0 auto 10px;border-radius:50%;background:var(--accent-grad);color:#031207;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:28px;">QX</div>
-      <h1 style="font-size:24px;font-weight:900;">QXAIHEK</h1>
-      <p class="muted">Quotex Live Signal &amp; Auto History Terminal</p>
-    </div>
-    <div class="glass" style="padding:18px;">
-      <label class="muted">Password</label><input id="loginPass" type="password" class="input-box" placeholder="Enter password">
-      <label class="muted" style="display:block;margin-top:10px;">License Key</label><input id="loginLicense" type="text" class="input-box" placeholder="Enter license key">
-      <button class="btn-orange mt-3" onclick="doLogin()">Unlock QXAIHEK</button>
-      <div id="loginError" class="muted hidden" style="color:var(--red);margin-top:8px;"></div>
-      <button class="btn-outline mt-3" style="width:100%;" onclick="openAdminModal()">Admin Panel Login</button>
-    </div>
-  </div>
-  <div id="adminModal" class="hidden page" style="position:fixed;inset:0;z-index:50;background:#041408;overflow-y:auto;">
-    <div class="row-between mb-2"><h2>Admin Licenses</h2><button class="btn-outline" onclick="closeAdminModal()">Close</button></div>
-    <div id="adminAuthBox" class="glass" style="padding:14px;"><input id="adminPassInput" type="password" class="input-box" placeholder="Admin password"><button class="btn-orange mt-3" onclick="verifyAdmin()">Login Admin</button></div>
-    <div id="adminPanelBox" class="hidden">
-      <div class="glass" style="padding:14px;margin-bottom:10px;"><input id="licUserInput" type="text" class="input-box" placeholder="User Name"><input id="licKeyInput" type="text" class="input-box" placeholder="License Key"><button class="btn-orange mt-3" onclick="addLicense()">Create License</button></div>
-      <div id="licenseList"></div>
-    </div>
-  </div>
-  <div id="mainApp" class="hidden">
-    <header class="top-header">
-      <div><b id="headerTitle">Dashboard</b><div class="muted" id="apiStatusText">Live Sync Ready</div></div>
-      <button class="btn-outline" onclick="switchTab('history')">History (<span id="histCountBadge">0</span>)</button>
-    </header>
-    <section id="tab-dashboard" class="page">
-      <div class="glass" style="padding:16px;margin-bottom:12px;"><div class="row-between"><div><b id="activeLicenseLabel">Tamim</b><div class="muted">UTC +6:00</div></div><b id="liveClock">--:--:--</b></div></div>
-      <div class="glass" style="padding:14px;margin-bottom:12px;"><div class="muted mb-2">Backend API URL</div><div style="display:flex;gap:8px;"><input id="apiUrlInput" type="text" class="input-box" style="margin-top:0;" placeholder="https://your-server.onrender.com"><button class="btn-outline" onclick="saveApiUrl()">Save</button></div></div>
-      <div class="glass list-item row-between" onclick="switchTab('live')"><b>Live signal</b><span>→</span></div>
-      <div class="glass list-item row-between" onclick="switchTab('future')"><b>Future signals</b><span>→</span></div>
-      <div class="glass list-item row-between" onclick="switchTab('news')"><b>News signals</b><span>→</span></div>
-    </section>
-    <section id="tab-live" class="page hidden"><input id="marketSearch" type="text" class="input-box mb-2" placeholder="Search pair..." oninput="renderMarkets()"><div id="marketGrid" class="market-grid"></div></section>
-    <section id="tab-detail" class="page hidden">
-      <div class="row-between mb-2"><h2 id="detailPair">EUR/AUD OTC</h2><button class="btn-outline" onclick="switchTab('live')">Back</button></div>
-      <div class="ai-grid"><div class="ai-btn active" onclick="selectAI('Claude',this)">Claude</div><div class="ai-btn" onclick="selectAI('Gemini',this)">Gemini</div><div class="ai-btn" onclick="selectAI('ChatGPT',this)">ChatGPT</div><div class="ai-btn" onclick="selectAI('Kimi',this)">Kimi</div></div>
-      <button class="btn-orange" onclick="runSignalAnalysis()">Get signal</button>
-      <canvas id="liveCandleCanvas" width="380" height="190" style="width:100%;background:#020d05;border-radius:14px;margin:12px 0;"></canvas>
-      <div id="resultBox" class="glass hidden" style="padding:14px;"><b id="resDir">--</b><div class="muted" id="resMeta">--</div></div>
-    </section>
-    <section id="tab-future" class="page hidden"><div class="glass" style="padding:14px;margin-bottom:10px;"><select id="futureWindow" class="input-box"><option value="15">15 min</option><option value="30" selected>30 min</option></select><button class="btn-orange mt-3" onclick="generateFutureBatch()">Generate signals</button></div><div id="futureList"></div></section>
-    <section id="tab-news" class="page hidden"><div class="glass" style="padding:18px;text-align:center;"><b>High-impact news</b><p class="muted mt-3">No high-impact news today</p></div></section>
-    <section id="tab-history" class="page hidden"><div class="glass list-item row-between"><b id="histSummary">0 Signals</b><button class="btn-outline" onclick="clearHistory()">Clear</button></div><div id="historyList"></div></section>
-    <nav class="bottom-nav"><div class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</div><div class="nav-item" data-tab="live" onclick="switchTab('live')">Live</div><div class="nav-item" data-tab="future" onclick="switchTab('future')">Future</div><div class="nav-item" data-tab="news" onclick="switchTab('news')">News</div></nav>
-  </div>
-</div><script>
-const PAIRS=["EUR/AUD OTC","NZD/JPY OTC","USD/CAD OTC","USD/CHF OTC","EUR/GBP OTC","EUR/CAD OTC","USD/BDT OTC","USD/PKR OTC","NZD/CHF OTC","AUD/JPY OTC","EUR/USD OTC","GBP/USD OTC","USD/JPY OTC","AUD/USD OTC"];
-let licenses=JSON.parse(localStorage.getItem('qx_lic')||'null')||[{user:'Tamim',key:'COCO-TAMIM',active:true},{user:'Default',key:'COCO-2026',active:true}];
-let hist=JSON.parse(localStorage.getItem('qx_hist')||'[]'),pair=PAIRS[0],ai='Claude',candles=[];
-const saveL=()=>localStorage.setItem('qx_lic',JSON.stringify(licenses));
-const saveH=()=>{localStorage.setItem('qx_hist',JSON.stringify(hist));renderH();};
-function doLogin(){const p=loginPass.value.trim(),k=loginLicense.value.trim().toUpperCase(),m=licenses.find(x=>x.active&&x.key===k);if(p==='COCO123'&&m){loginScreen.classList.add('hidden');mainApp.classList.remove('hidden');activeLicenseLabel.textContent=m.user+' • '+m.key;apiUrlInput.value=localStorage.getItem('qx_api')||'';renderM();renderH();}else{loginError.textContent='Invalid login';loginError.classList.remove('hidden');}}
-function openAdminModal(){adminModal.classList.remove('hidden');}function closeAdminModal(){adminModal.classList.add('hidden');}
-function verifyAdmin(){if(adminPassInput.value.trim()==='TAMIM123'){adminAuthBox.classList.add('hidden');adminPanelBox.classList.remove('hidden');renderL();}}
-function addLicense(){if(!licKeyInput.value.trim())return;licenses.push({user:licUserInput.value.trim()||'User',key:licKeyInput.value.trim().toUpperCase(),active:true});saveL();licUserInput.value='';licKeyInput.value='';renderL();}
-function delLic(i){licenses.splice(i,1);saveL();renderL();}
-function renderL(){licenseList.innerHTML=licenses.map((l,i)=>`<div class="glass list-item row-between"><div><b>${l.user}</b> <span class="muted">${l.key}</span></div><button class="btn-outline" onclick="delLic(${i})">Delete</button></div>`).join('');}
-function saveApiUrl(){localStorage.setItem('qx_api',apiUrlInput.value.trim().replace(/\/+$/,''));apiStatusText.textContent='API Saved';}
-function switchTab(t){headerTitle.textContent=t;['dashboard','live','detail','future','news','history'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==t));if(t==='live')renderM();if(t==='history')renderH();}
-function renderM(){const q=(marketSearch.value||'').toLowerCase();marketGrid.innerHTML=PAIRS.filter(p=>p.toLowerCase().includes(q)).map(p=>`<div class="glass market-card" onclick="openD('${p}')"><b>${p}</b><div class="badge b-win" style="margin-top:5px;">93%</div></div>`).join('');}
-function openD(p){pair=p;detailPair.textContent=p;resultBox.classList.add('hidden');seedC();drawC();switchTab('detail');}
-function selectAI(a,el){ai=a;document.querySelectorAll('.ai-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
-function seedC(){let b=pair.includes('JPY')||pair.includes('BDT')?148.5:1.0812;candles=[];for(let i=0;i<30;i++){const o=b,c=o+(Math.random()-.49)*b*.0015;candles.push({o,c,h:Math.max(o,c)+b*.0006,l:Math.min(o,c)-b*.0006});b=c;}}
-function drawC(){const ctx=liveCandleCanvas.getContext('2d');ctx.clearRect(0,0,380,190);const max=Math.max(...candles.map(x=>x.h)),min=Math.min(...candles.map(x=>x.l)),sp=Math.max(max-min,1e-6),w=380/candles.length;candles.forEach((d,i)=>{const x=i*w+2,bw=Math.max(w-4,3),yO=175-((d.o-min)/sp)*155,yC=175-((d.c-min)/sp)*155,up=d.c>=d.o;ctx.fillStyle=up?'#00e676':'#ff3d57';ctx.fillRect(x,Math.min(yO,yC),bw,Math.max(Math.abs(yC-yO),2));});}
-async function runSignalAnalysis(){const api=localStorage.getItem('qx_api');let sig=null;if(api){try{const r=await fetch(api+'/api/live-signal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pair,ai})});if(r.ok)sig=await r.json();}catch{}}const dir=sig&&sig.direction?(sig.direction==='UP'?'CALL':'PUT'):(candles.at(-1).c>=candles.at(-5).c?'CALL':'PUT');const t=new Date(Date.now()+60000).toTimeString().slice(0,5);resDir.textContent=dir==='CALL'?'UP / CALL':'DOWN / PUT';resMeta.textContent=`${dir} - 1 MIN • Entry ${t} • AI ${ai}`;resultBox.classList.remove('hidden');const rec={id:sig&&sig.signal_id||'s_'+Date.now(),time:t,pair,ai,result:'RUNNING'};hist.unshift(rec);saveH();if(api&&sig&&sig.signal_id){setTimeout(async()=>{try{const r=await fetch(api+'/api/check-result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({signal_id:rec.id,phase:'ENTRY'})});if(r.ok){const o=await r.json();if(o.result&&o.result!=='MTG1'){rec.result=o.result;saveH();}}}catch{}},62000);}}
-function generateFutureBatch(){const n=Date.now();futureList.innerHTML=[2,5,8,11].map((m,i)=>`<div class="glass list-item row-between"><b>${new Date(n+m*60000).toTimeString().slice(0,5)} • ${PAIRS[i%PAIRS.length]}</b><span class="badge ${i%2?'b-loss':'b-win'}">${i%2?'PUT':'CALL'}</span></div>`).join('');}
-function clearHistory(){hist=[];saveH();}
-function renderH(){histCountBadge.textContent=hist.length;histSummary.textContent=hist.length+' Signals • Verified Only';historyList.innerHTML=hist.length?hist.map(h=>`<div class="glass list-item row-between"><b>${h.pair}</b><span class="badge ${h.result==='LOSS'?'b-loss':(h.result==='RUNNING'?'b-run':'b-win')}">${h.result}</span></div>`).join(''):'<div class="glass list-item muted">No signals yet.</div>';}
-setInterval(()=>{if(typeof liveClock!=='undefined')liveClock.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Dhaka'});},1000);
-</script>
-</body>
-</html>
-
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>QXAIHEK</title><style>:root{--accent:#ff7a3c;--glass:rgba(255,255,255,0.08);--border:rgba(255,175,130,0.24);--g:#00e676;--r:#ff3d57;--o:#ffab40}*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}body{background:radial-gradient(circle at top right,#6e2404,#2a0a00 55%,#140400);color:#fff;min-height:100vh;display:flex;justify-content:center}.shell{width:100%;max-width:440px;padding-bottom:84px}.hidden{display:none!important}.glass{background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px}.btn{background:linear-gradient(135deg,#ff9248,#e84e1b);border:none;color:#fff;font-weight:800;padding:13px;border-radius:14px;width:100%;cursor:pointer}.btn-s{background:rgba(255,255,255,0.1);border:1px solid var(--border);color:#fff;padding:7px 11px;border-radius:10px;font-size:12px;cursor:pointer}.inp{width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:12px;padding:12px;color:#fff;outline:none}.hdr{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:rgba(34,9,0,0.9)}.page{padding:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.mt{margin-top:10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}.badge{padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}.win{background:rgba(0,230,118,.2);color:var(--g)}.loss{background:rgba(255,61,87,.2);color:var(--r)}.run{background:rgba(255,255,255,.15)}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:flex;justify-content:space-around;padding:11px 0;background:rgba(26,6,0,.95);border-top:1px solid var(--border)}</style></head><body><div class="shell">
+<div id="loginBox" class="page" style="min-height:100vh;display:flex;flex-direction:column;justify-content:center"><div class="glass" style="padding:20px"><h2 style="text-align:center">QXAIHEK</h2><input id="lp" class="inp mt" type="password" placeholder="Password"><input id="lk" class="inp mt" placeholder="License Key"><button class="btn mt" onclick="login()">Unlock</button><div id="lerr" style="color:var(--r);font-size:12px;margin-top:8px"></div></div></div>
+<div id="appBox" class="hidden">
+<div class="hdr"><b id="title">Dashboard</b><button class="btn-s" onclick="go('hist')">History (<span id="hb">0</span>)</button></div>
+<div id="t-dash" class="page"><div class="glass" style="padding:16px"><div class="row"><div><b>Tamim</b><div id="lb" style="font-size:12px;color:#ffd2b8">Basic license</div></div><b id="clk">--:--:--</b></div></div>
+<div class="grid3"><div class="glass" style="padding:14px;text-align:center" onclick="go('live')"><b>Live</b></div><div class="glass" style="padding:14px;text-align:center" onclick="go('fut')"><b>Future</b></div><div class="glass" style="padding:14px;text-align:center" onclick="go('news')"><b>News</b></div></div>
+<div class="glass mt" style="padding:14px"><div class="row"><b>License Manager</b><button class="btn-s" onclick="admBox()">Admin</button></div><div id="admL" class="hidden mt"><input id="ap" class="inp" type="password" placeholder="Admin Pass (TAMIM123)"><button class="btn mt" onclick="unlockAdm()">Unlock</button></div><div id="admP" class="hidden mt"><input id="nu" class="inp" placeholder="User Name"><input id="nk" class="inp mt" placeholder="License Key"><button class="btn mt" onclick="addLic()">Create & Copy</button><div id="ll" class="mt"></div></div></div></div>
+<div id="t-live" class="page hidden"><input id="sr" class="inp" placeholder="Search OTC/Real..." oninput="renderM()"><div id="mg" class="grid2 mt"></div></div>
+<div id="t-det" class="page hidden"><div class="row"><b id="dp">EUR/AUD OTC</b><button class="btn-s" onclick="go('live')">Back</button></div><div class="grid3 mt"><button class="btn-s" onclick="ai='Claude'">Claude</button><button class="btn-s" onclick="ai='Gemini'">Gemini</button><button class="btn-s" onclick="ai='Kimi'">Kimi</button></div><button class="btn mt" onclick="getSig()">Get signal</button><canvas id="cv" width="380" height="170" style="width:100%;background:#120300;border-radius:14px;margin-top:10px"></canvas><div id="rc" class="glass hidden mt" style="padding:14px"><b id="rd">--</b><div id="rm" style="font-size:12px;color:#ffd2b8"></div></div></div>
+<div id="t-fut" class="page hidden"><button class="btn" onclick="genF()">Generate signals</button><div id="fl" class="mt"></div></div>
+<div id="t-news" class="page hidden"><div class="glass" style="padding:18px;text-align:center"><b>High-impact news</b><div style="margin-top:8px;font-size:12px">No high-impact news today</div></div></div>
+<div id="t-hist" class="page hidden"><div class="glass row" style="padding:12px"><b id="hs">0 Signals</b><button class="btn-s" onclick="hist=[];saveH()">Clear</button></div><div id="hl" class="mt"></div></div>
+<div class="nav"><div onclick="go('dash')">Dashboard</div><div onclick="go('live')">Live</div><div onclick="go('fut')">Future</div><div onclick="go('news')">News</div></div>
+</div></div>
+<script>
+const P=["EUR/AUD OTC","NZD/JPY OTC","USD/CAD OTC","USD/CHF OTC","EUR/GBP OTC","EUR/CAD OTC","USD/BDT OTC","NZD/CHF OTC","AUD/JPY OTC","EUR/USD OTC","GBP/USD OTC","USD/JPY OTC"];
+let lic=JSON.parse(localStorage.getItem('qxl')||'null')||[{u:'Tamim',k:'COCO-TAMIM',a:1}],hist=JSON.parse(localStorage.getItem('qxh')||'[]'),pair=P[0],ai='Claude',adm=0,cs=[];
+const saveL=()=>localStorage.setItem('qxl',JSON.stringify(lic));
+const saveH=()=>{localStorage.setItem('qxh',JSON.stringify(hist));renderH()};
+function login(){const p=lp.value.trim(),k=lk.value.trim().toUpperCase();if(p==='TAMIM123'||(p==='COCO123'&&lic.some(x=>x.a&&x.k===k))){loginBox.classList.add('hidden');appBox.classList.remove('hidden');if(p==='TAMIM123'){adm=1;lb.textContent='Owner Admin'}else lb.textContent=k;renderM();renderH()}else lerr.textContent='Invalid login'}
+function admBox(){adm?(admP.classList.toggle('hidden'),renderL()):admL.classList.toggle('hidden')}
+function unlockAdm(){if(ap.value.trim()==='TAMIM123'){adm=1;admL.classList.add('hidden');admP.classList.remove('hidden');renderL()}}
+function addLic(){if(!nk.value.trim())return;lic.unshift({u:nu.value.trim()||'User',k:nk.value.trim().toUpperCase(),a:1});nu.value='';nk.value='';saveL();renderL();navigator.clipboard?.writeText(lic[0].k).catch(()=>{})}
+function renderL(){ll.innerHTML=lic.map((x,i)=>`<div class="glass row mt" style="padding:10px"><div><b>${x.u}</b> <small>${x.k}</small></div><button class="btn-s" onclick="lic.splice(${i},1);saveL();renderL()">Del</button></div>`).join('')}
+function go(t){title.textContent=t;['dash','live','det','fut','news','hist'].forEach(x=>document.getElementById('t-'+x).classList.toggle('hidden',x!==t));if(t==='live')renderM();if(t==='hist')renderH()}
+function renderM(){const q=(sr.value||'').toLowerCase();mg.innerHTML=P.filter(x=>x.toLowerCase().includes(q)).map(x=>`<div class="glass" style="padding:12px;cursor:pointer" onclick="openP('${x}')"><b>${x}</b><div class="badge win" style="margin-top:6px">93%</div></div>`).join('')}
+function openP(x){pair=x;dp.textContent=x;rc.classList.add('hidden');seed();draw();go('det')}
+function seed(){let b=pair.includes('JPY')||pair.includes('BDT')?166.4:1.0812;cs=[];for(let i=0;i<24;i++){const o=b,c=o+(Math.random()-.49)*b*.0015;cs.push({o,c});b=c}}
+function draw(){const x=cv.getContext('2d');x.clearRect(0,0,380,170);const mx=Math.max(...cs.map(d=>Math.max(d.o,d.c))),mn=Math.min(...cs.map(d=>Math.min(d.o,d.c))),sp=Math.max(mx-mn,1e-6),w=380/cs.length;cs.forEach((d,i)=>{const y1=155-((d.o-mn)/sp)*135,y2=155-((d.c-mn)/sp)*135;x.fillStyle=d.c>=d.o?'#00e676':'#ff3d57';x.fillRect(i*w+2,Math.min(y1,y2),Math.max(w-5,3),Math.max(Math.abs(y2-y1),3))})}
+async function getSig(){const base=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'';let s=null;if(base){try{const r=await fetch(base+'/api/live-signal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pair,ai})});if(r.ok)s=await r.json()}catch{}}const dir=s&&s.direction?(s.direction==='UP'?'CALL':'PUT'):(cs.at(-1).c>=cs.at(-4).c?'CALL':'PUT');const et=new Date(Date.now()+60000).toTimeString().slice(0,5);rd.textContent=dir==='CALL'?'UP / CALL':'DOWN / PUT';rm.textContent=`Entry ${et} • 1 MIN • ${ai}`;rc.classList.remove('hidden');const rec={id:s&&s.signal_id||'s_'+Date.now(),pair,et,ai,res:'RUNNING'};hist.unshift(rec);saveH();if(base&&s&&s.signal_id){setTimeout(async()=>{try{const r=await fetch(base+'/api/check-result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({signal_id:rec.id,phase:'ENTRY'})});if(r.ok){const o=await r.json();if(o.result&&o.result!=='MTG1'){rec.res=o.result;saveH()}}}catch{}},62000)}}
+function genF(){const n=Date.now();fl.innerHTML=[2,5,8].map((m,i)=>`<div class="glass row mt" style="padding:12px"><b>${new Date(n+m*60000).toTimeString().slice(0,5)} • ${P[i]}</b><span class="badge ${i%2?'loss':'win'}">${i%2?'PUT':'CALL'}</span></div>`).join('')}
+function renderH(){hb.textContent=hist.length;hs.textContent=hist.length+' Signals • Verified Only';hl.innerHTML=hist.length?hist.map(h=>`<div class="glass row mt" style="padding:12px"><div><b>${h.pair}</b><div style="font-size:11px;color:#ffd2b8">${h.et} • ${h.ai}</div></div><span class="badge ${h.res==='LOSS'?'loss':(h.res==='RUNNING'?'run':'win')}">${h.res}</span></div>`).join(''):'<div class="glass mt" style="padding:12px;text-align:center">No signals yet.</div>'}
+setInterval(()=>{if(typeof clk!=='undefined')clk.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Dhaka'})},1000);
+</script></body></html>
