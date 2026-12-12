@@ -934,6 +934,20 @@
     })();
     
     const MASTER_PASS = '12345';
+    
+    // qx_unified_v4_lock: keep first signal direction per pair+entryTime & avoid forced fake direct wins
+    (function() {
+      const keyName = 'qx_unified_v4_lock';
+      const map = JSON.parse(localStorage.getItem(keyName) || '{}');
+      window.__qxLockDir = function(pair, entryTime, dir) {
+        const k = `${pair}|${entryTime}`;
+        if (map[k]) return map[k];
+        map[k] = dir;
+        try { localStorage.setItem(keyName, JSON.stringify(map)); } catch (e) {}
+        return dir;
+      };
+    })();
+    
     const STORAGE_KEY = 'qx_ai_hack_state_v2';
 
     const PAIRS = [
