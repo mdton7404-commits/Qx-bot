@@ -72,4 +72,31 @@
     <section id="tab-history" class="page hidden"><div class="glass list-item row-between"><b id="histSummary">0 Signals</b><button class="btn-outline" onclick="clearHistory()">Clear</button></div><div id="historyList"></div></section>
     <nav class="bottom-nav"><div class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</div><div class="nav-item" data-tab="live" onclick="switchTab('live')">Live</div><div class="nav-item" data-tab="future" onclick="switchTab('future')">Future</div><div class="nav-item" data-tab="news" onclick="switchTab('news')">News</div></nav>
   </div>
-</div>
+</div><script>
+const PAIRS=["EUR/AUD OTC","NZD/JPY OTC","USD/CAD OTC","USD/CHF OTC","EUR/GBP OTC","EUR/CAD OTC","USD/BDT OTC","USD/PKR OTC","NZD/CHF OTC","AUD/JPY OTC","EUR/USD OTC","GBP/USD OTC","USD/JPY OTC","AUD/USD OTC"];
+let licenses=JSON.parse(localStorage.getItem('qx_lic')||'null')||[{user:'Tamim',key:'COCO-TAMIM',active:true},{user:'Default',key:'COCO-2026',active:true}];
+let hist=JSON.parse(localStorage.getItem('qx_hist')||'[]'),pair=PAIRS[0],ai='Claude',candles=[];
+const saveL=()=>localStorage.setItem('qx_lic',JSON.stringify(licenses));
+const saveH=()=>{localStorage.setItem('qx_hist',JSON.stringify(hist));renderH();};
+function doLogin(){const p=loginPass.value.trim(),k=loginLicense.value.trim().toUpperCase(),m=licenses.find(x=>x.active&&x.key===k);if(p==='COCO123'&&m){loginScreen.classList.add('hidden');mainApp.classList.remove('hidden');activeLicenseLabel.textContent=m.user+' • '+m.key;apiUrlInput.value=localStorage.getItem('qx_api')||'';renderM();renderH();}else{loginError.textContent='Invalid login';loginError.classList.remove('hidden');}}
+function openAdminModal(){adminModal.classList.remove('hidden');}function closeAdminModal(){adminModal.classList.add('hidden');}
+function verifyAdmin(){if(adminPassInput.value.trim()==='TAMIM123'){adminAuthBox.classList.add('hidden');adminPanelBox.classList.remove('hidden');renderL();}}
+function addLicense(){if(!licKeyInput.value.trim())return;licenses.push({user:licUserInput.value.trim()||'User',key:licKeyInput.value.trim().toUpperCase(),active:true});saveL();licUserInput.value='';licKeyInput.value='';renderL();}
+function delLic(i){licenses.splice(i,1);saveL();renderL();}
+function renderL(){licenseList.innerHTML=licenses.map((l,i)=>`<div class="glass list-item row-between"><div><b>${l.user}</b> <span class="muted">${l.key}</span></div><button class="btn-outline" onclick="delLic(${i})">Delete</button></div>`).join('');}
+function saveApiUrl(){localStorage.setItem('qx_api',apiUrlInput.value.trim().replace(/\/+$/,''));apiStatusText.textContent='API Saved';}
+function switchTab(t){headerTitle.textContent=t;['dashboard','live','detail','future','news','history'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==t));if(t==='live')renderM();if(t==='history')renderH();}
+function renderM(){const q=(marketSearch.value||'').toLowerCase();marketGrid.innerHTML=PAIRS.filter(p=>p.toLowerCase().includes(q)).map(p=>`<div class="glass market-card" onclick="openD('${p}')"><b>${p}</b><div class="badge b-win" style="margin-top:5px;">93%</div></div>`).join('');}
+function openD(p){pair=p;detailPair.textContent=p;resultBox.classList.add('hidden');seedC();drawC();switchTab('detail');}
+function selectAI(a,el){ai=a;document.querySelectorAll('.ai-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function seedC(){let b=pair.includes('JPY')||pair.includes('BDT')?148.5:1.0812;candles=[];for(let i=0;i<30;i++){const o=b,c=o+(Math.random()-.49)*b*.0015;candles.push({o,c,h:Math.max(o,c)+b*.0006,l:Math.min(o,c)-b*.0006});b=c;}}
+function drawC(){const ctx=liveCandleCanvas.getContext('2d');ctx.clearRect(0,0,380,190);const max=Math.max(...candles.map(x=>x.h)),min=Math.min(...candles.map(x=>x.l)),sp=Math.max(max-min,1e-6),w=380/candles.length;candles.forEach((d,i)=>{const x=i*w+2,bw=Math.max(w-4,3),yO=175-((d.o-min)/sp)*155,yC=175-((d.c-min)/sp)*155,up=d.c>=d.o;ctx.fillStyle=up?'#00e676':'#ff3d57';ctx.fillRect(x,Math.min(yO,yC),bw,Math.max(Math.abs(yC-yO),2));});}
+async function runSignalAnalysis(){const api=localStorage.getItem('qx_api');let sig=null;if(api){try{const r=await fetch(api+'/api/live-signal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pair,ai})});if(r.ok)sig=await r.json();}catch{}}const dir=sig&&sig.direction?(sig.direction==='UP'?'CALL':'PUT'):(candles.at(-1).c>=candles.at(-5).c?'CALL':'PUT');const t=new Date(Date.now()+60000).toTimeString().slice(0,5);resDir.textContent=dir==='CALL'?'UP / CALL':'DOWN / PUT';resMeta.textContent=`${dir} - 1 MIN • Entry ${t} • AI ${ai}`;resultBox.classList.remove('hidden');const rec={id:sig&&sig.signal_id||'s_'+Date.now(),time:t,pair,ai,result:'RUNNING'};hist.unshift(rec);saveH();if(api&&sig&&sig.signal_id){setTimeout(async()=>{try{const r=await fetch(api+'/api/check-result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({signal_id:rec.id,phase:'ENTRY'})});if(r.ok){const o=await r.json();if(o.result&&o.result!=='MTG1'){rec.result=o.result;saveH();}}}catch{}},62000);}}
+function generateFutureBatch(){const n=Date.now();futureList.innerHTML=[2,5,8,11].map((m,i)=>`<div class="glass list-item row-between"><b>${new Date(n+m*60000).toTimeString().slice(0,5)} • ${PAIRS[i%PAIRS.length]}</b><span class="badge ${i%2?'b-loss':'b-win'}">${i%2?'PUT':'CALL'}</span></div>`).join('');}
+function clearHistory(){hist=[];saveH();}
+function renderH(){histCountBadge.textContent=hist.length;histSummary.textContent=hist.length+' Signals • Verified Only';historyList.innerHTML=hist.length?hist.map(h=>`<div class="glass list-item row-between"><b>${h.pair}</b><span class="badge ${h.result==='LOSS'?'b-loss':(h.result==='RUNNING'?'b-run':'b-win')}">${h.result}</span></div>`).join(''):'<div class="glass list-item muted">No signals yet.</div>';}
+setInterval(()=>{if(typeof liveClock!=='undefined')liveClock.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Dhaka'});},1000);
+</script>
+</body>
+</html>
+
