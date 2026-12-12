@@ -222,7 +222,7 @@
           <p id="loginError" class="text-xs text-rose-400 mt-2 hidden">Invalid password or disabled guest key.</p>
         </div>
 
-        <div class="w-full grid grid-cols-5 gap-2 mt-3.5">
+        <div class="hidden w-full grid-cols-5 gap-2 mt-3.5">
           <button type="button" data-digit="1" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">1</button>
           <button type="button" data-digit="2" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">2</button>
           <button type="button" data-digit="3" class="num-key py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white transition">3</button>
@@ -1119,7 +1119,7 @@
       document.getElementById('liveDateStr').textContent = dateStr;
       document.getElementById('histDateLabel').textContent = histDate;
       const qxFeed = document.getElementById('qxFeedSourceLabel');
-      if (qxFeed) qxFeed.textContent = `Quotex 1m • ${clockStr} BD`;
+      if (qxFeed) qxFeed.textContent = `QX-Quantum 1m • ${clockStr} BD`;
 
       const hr = d.getHours();
       let greet = 'Good evening,';
@@ -1746,7 +1746,7 @@
         return;
       }
 
-      // 2. Try Real 1m Candles via Twelve Data (if key provided & Real pair), else Ornstein-Uhlenbeck Quotex 1m model
+      // 2. Try Real 1m Candles via Twelve Data (if key provided & Real pair), else Ornstein-Uhlenbeck QX-Quantum 1m model
       const realCandles = await fetchReal1mCandlesIfKey(p);
       let candles60 = realCandles;
       if (!candles60) {
@@ -2438,7 +2438,7 @@
         });
         fxApiSynced = true;
         const feedEl = document.getElementById('qxFeedSourceLabel');
-        if (feedEl) feedEl.textContent = 'Live FX API + Quotex 1m';
+        if (feedEl) feedEl.textContent = 'Live FX API + QX-Quantum 1m';
       } catch (e) {
         fxApiSynced = false;
       }
