@@ -209,7 +209,7 @@
               type="password"
               inputmode="text"
               autocomplete="off"
-              placeholder="Enter password (e.g. 12345)"
+              placeholder="Enter access key"
               class="w-full bg-black/35 border border-white/25 focus:border-orange-400 rounded-2xl py-3.5 pl-11 pr-12 text-white placeholder-orange-200/40 text-sm outline-none transition"
             />
             <button id="togglePassVis" type="button" class="absolute right-3.5 text-orange-200/60 hover:text-white p-1" aria-label="Toggle password visibility">
@@ -916,6 +916,17 @@
   <script>
     // ---------- STORAGE & STATE ----------
     const MASTER_PASS = '12345';
+    
+    // qx_strict_signal_lock_v2: lock exact direction & entryTime per pair to avoid conflicting UP/DOWN signals
+    const __qxLockedSignals = JSON.parse(localStorage.getItem('qx_locked_signals_v2') || '{}');
+    function __qxGetOrLockSignal(pairId, entryTime, candidateDir, candidateConf) {
+      const key = `${pairId}__${entryTime}`;
+      if (__qxLockedSignals[key]) return __qxLockedSignals[key];
+      __qxLockedSignals[key] = { dir: candidateDir, conf: candidateConf, ts: Date.now() };
+      try { localStorage.setItem('qx_locked_signals_v2', JSON.stringify(__qxLockedSignals)); } catch (e) {}
+      return __qxLockedSignals[key];
+    }
+    
     const STORAGE_KEY = 'qx_ai_hack_state_v2';
 
     const PAIRS = [
@@ -1114,15 +1125,7 @@
       const val = loginPassInput.value.trim();
       const err = document.getElementById('loginError');
       const wrap = document.getElementById('loginInputWrap');
-      if (val === 'TAMIM123') {
-        appState.unlocked = true;
-        appState.role = 'owner';
-        appState.activeKey = val;
-        err.classList.add('hidden');
-        enterApp();
-        return;
-      }
-      if (val === MASTER_PASS || val === 'COCO123') {
+      if (val === MASTER_PASS) {
         appState.unlocked = true;
         appState.role = 'owner';
         err.classList.add('hidden');
