@@ -209,7 +209,7 @@
               type="password"
               inputmode="text"
               autocomplete="off"
-              placeholder="Enter password (e.g. 12345)"
+              placeholder="Enter access key"
               class="w-full bg-black/35 border border-white/25 focus:border-orange-400 rounded-2xl py-3.5 pl-11 pr-12 text-white placeholder-orange-200/40 text-sm outline-none transition"
             />
             <button id="togglePassVis" type="button" class="absolute right-3.5 text-orange-200/60 hover:text-white p-1" aria-label="Toggle password visibility">
@@ -915,6 +915,24 @@
 
   <script>
     // ---------- STORAGE & STATE ----------
+    
+    // qx_server_auth_wired: verify user license keys against Render server so other phones can log in
+    (function() {
+      const base = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : '';
+      if (!base) return;
+      const origFetch = window.fetch.bind(window);
+      window.__qxServerVerify = async function(key) {
+        try {
+          const r = await origFetch(base + '/api/auth/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key })
+          });
+          return await r.json();
+        } catch (e) { return null; }
+      };
+    })();
+    
     const MASTER_PASS = '12345';
     const STORAGE_KEY = 'qx_ai_hack_state_v2';
 
