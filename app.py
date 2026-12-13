@@ -12,6 +12,7 @@ CORS(app)
 
 QX_EMAIL = os.environ.get("QX_EMAIL", "")
 QX_PASSWORD = os.environ.get("QX_PASSWORD", "")
+QX_SSID = os.environ.get("QX_SSID", "")
 
 client = Quotex(email=QX_EMAIL, password=QX_PASSWORD)
 is_connected = False
@@ -25,10 +26,11 @@ async def ensure_qx():
     global is_connected, last_error
     if not is_connected:
         try:
+            if QX_SSID:
+                client.set_session(user_agent="Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36", cookies="", ssid=QX_SSID)
             ok, reason = await client.connect()
             is_connected = ok
             last_error = str(reason)
-            print("QX_CONNECT:", ok, last_error)
         except Exception as e:
             last_error = str(e)
             is_connected = False
@@ -72,12 +74,12 @@ def live_signal():
     if not loop.run_until_complete(ensure_qx()):
         return jsonify({
             "signal": "NO TRADE",
-            "reason": f"Quotex ব্লক করেছে: {last_error[:60]} (SSID কুকি প্রয়োজন)"
+            "reason": f"Render-এ QX_SSID বসানো প্রয়োজন! ({last_error[:45]})"
         })
 
     candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 20))
     if not candles or len(candles) < 5:
-        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে এই পেয়ারের লাইভ ডেটা পাওয়া যাচ্ছে না।"})
+        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে লাইভ ক্যান্ডেল ডেটা পাওয়া যাচ্ছে না।"})
 
     closes = [c["close"] for c in candles]
     last_c = candles[-1]
