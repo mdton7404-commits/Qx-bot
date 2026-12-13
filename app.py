@@ -15,17 +15,23 @@ QX_PASSWORD = os.environ.get("QX_PASSWORD", "")
 
 client = Quotex(email=QX_EMAIL, password=QX_PASSWORD)
 is_connected = False
+last_error = ""
 SIGNALS = {}
 
 def bd_time():
     return datetime.now(pytz.timezone("Asia/Dhaka"))
 
 async def ensure_qx():
-    global is_connected
+    global is_connected, last_error
     if not is_connected:
-        ok, reason = await client.connect()
-        print("Quotex Connect Status:", ok, reason)
-        is_connected = ok
+        try:
+            ok, reason = await client.connect()
+            is_connected = ok
+            last_error = str(reason)
+            print("QX_CONNECT:", ok, last_error)
+        except Exception as e:
+            last_error = str(e)
+            is_connected = False
     return is_connected
 
 def to_qx_symbol(pair):
@@ -36,12 +42,12 @@ def home():
     html = render_template("index.html")
     patch = """
     <script>
-      window.addEventListener('DOMContentLoaded', function() {
+      window.getApiBase = function() { return window.location.origin; };
+      window.addEventListener('load', function() {
         if (typeof appState !== 'undefined') {
           appState.remoteApiUrl = window.location.origin;
           appState.resolveDurationSec = 60;
         }
-        window.getApiBase = function() { return window.location.origin; };
       });
     </script>
     """
@@ -64,11 +70,14 @@ def live_signal():
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     if not loop.run_until_complete(ensure_qx()):
-        return jsonify({"signal": "NO TRADE", "reason": "Quotex লগইন ব্লক বা ব্যর্থ হয়েছে! Render Logs চেক করুন।"})
+        return jsonify({
+            "signal": "NO TRADE",
+            "reason": f"Quotex ব্লক করেছে: {last_error[:60]} (SSID কুকি প্রয়োজন)"
+        })
 
     candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 20))
     if not candles or len(candles) < 5:
-        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে এই পেয়ারের লাইভ ক্যান্ডেল পাওয়া যাচ্ছে না।"})
+        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে এই পেয়ারের লাইভ ডেটা পাওয়া যাচ্ছে না।"})
 
     closes = [c["close"] for c in candles]
     last_c = candles[-1]
