@@ -3,4 +3,4 @@ flask-cors
 requests
 pytz
 gunicorn
-quotexapi
+git+https://github.com/cleitonleonel/pyquotex.git
