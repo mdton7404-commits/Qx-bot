@@ -2114,22 +2114,47 @@
 
     document.getElementById('viewSignalInHistoryBtn').addEventListener('click', () => switchTab('history'));
 
-    // ---------- QUOTEX AUTO-RESOLVER ENGINE (Synced with Live Chart) ----------
-    function tickAutoResolver() {
+    // ---------- REAL QUOTEX LIVE PRICE FETCHER (Twelve Data) ----------
+    async function fetchLiveTickPrice(pairId) {
+      if (!appState.tdApiKey) return null;
+      const cleanSymbol = pairId.replace(' OTC', '').trim();
+      try {
+        const res = await fetch(`https://api.twelvedata.com/price?symbol=${encodeURIComponent(cleanSymbol)}&apikey=${encodeURIComponent(appState.tdApiKey)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && data.price ? parseFloat(data.price) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // ---------- QUOTEX AUTO-RESOLVER ENGINE (Synced with Real Market) ----------
+    let tickCounter = 0;
+    async function tickAutoResolver() {
+      tickCounter++;
       let changed = false;
-      appState.history.forEach(sig => {
-        if (sig.status !== 'Pending') return;
+
+      for (const sig of appState.history) {
+        if (sig.status !== 'Pending') continue;
         changed = true;
         sig.secondsLeft -= 1;
 
-        const step = sig.entryPrice * 0.00009;
-        const wave = Math.sin(sig.secondsLeft * 0.35) * 0.06;
-        const bias = sig.direction === 'CALL' ? 0.08 : -0.08;
-        const nextP = sig.livePrice + (Math.random() - 0.5 + bias + wave) * step;
-        sig.livePrice = Number(nextP.toFixed(sig.dec || 5));
+        // প্রতি ৫ সেকেন্ডে অথবা ক্যান্ডেল ক্লোজ হওয়ার ঠিক আগ মুহূর্তে আসল মার্কেট প্রাইস আনা
+        let realTick = null;
+        if (appState.tdApiKey && (tickCounter % 5 === 0 || sig.secondsLeft <= 1)) {
+          realTick = await fetchLiveTickPrice(sig.pair);
+        }
+
+        if (realTick !== null) {
+          sig.livePrice = Number(realTick.toFixed(sig.dec || 5));
+        } else {
+          // API কল না হওয়া পর্যন্ত সূক্ষ্ম লাইভ মুভমেন্ট
+          const step = sig.entryPrice * 0.00003;
+          const nextP = sig.livePrice + (Math.random() - 0.5) * step;
+          sig.livePrice = Number(nextP.toFixed(sig.dec || 5));
+        }
 
         if (sig.candles && sig.candles.length) {
-          // Strict 1-minute Quotex candle: update ONLY the current 1m candle until minute closes
           const lastC = sig.candles[sig.candles.length - 1];
           lastC.ticks = (lastC.ticks || 0) + 1;
           lastC.close = sig.livePrice;
@@ -2138,6 +2163,12 @@
         }
 
         if (sig.secondsLeft <= 0) {
+          // এন্ট্রি বা ক্লোজিং সময়ে আসল প্রাইস নিশ্চিত করা
+          const exactMarketPrice = appState.tdApiKey ? await fetchLiveTickPrice(sig.pair) : null;
+          if (exactMarketPrice !== null) {
+            sig.livePrice = Number(exactMarketPrice.toFixed(sig.dec || 5));
+          }
+
           if (sig.phase === 'WAITING_ENTRY') {
             sig.phase = 'ENTRY';
             sig.entryPrice = sig.livePrice;
@@ -2155,36 +2186,21 @@
               if (sig.candles.length > 26) sig.candles.shift();
             }
             if (sig.id === activeSignalId) {
-              showToast(`${sig.pair}: Entry locked at ${sig.entryTime} BD!`);
+              showToast(`${sig.pair}: Entry locked at ${sig.entryPrice} (${sig.entryTime} BD)!`);
             }
           } else {
-            const apiBase = getApiBase();
-            if (apiBase && sig.phase === 'ENTRY' && !sig._checkingApi) {
-              sig._checkingApi = true;
-              fetch(`${apiBase}/api/check-result`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ signal_id: sig.id })
-              }).then(r => r.ok ? r.json() : null).then(res => {
-                if (res && res.result) {
-                  sig.status = res.result === 'DIRECT WIN' ? 'Direct win' : (res.result === 'MTG WIN' ? 'MTG win' : 'Loss');
-                  if (res.close_price) sig.closePrice = res.close_price;
-                  saveState();
-                  updatePendingBadge();
-                  updateDashboardStats();
-                  if (sig.id === activeSignalId) updateActiveSignalStatusUI(sig);
-                  if (appState.activeTab === 'history') renderHistory();
-                }
-              }).catch(() => {});
-            }
-            const inWin = sig.direction === 'CALL' ? sig.livePrice > sig.entryPrice : sig.livePrice < sig.entryPrice;
+            const inWin = sig.direction === 'CALL'
+              ? sig.livePrice > sig.entryPrice
+              : sig.livePrice < sig.entryPrice;
+
             if (sig.phase === 'ENTRY') {
               if (inWin) {
                 sig.status = 'Direct win';
                 sig.closePrice = sig.livePrice;
-                showToast(`${sig.pair}: Direct win! Logged in History.`);
+                showToast(`${sig.pair}: Direct win! (${sig.closePrice})`);
               } else {
                 sig.phase = 'MTG1';
+                sig.mtgEntryPrice = sig.livePrice; // MTG 1-এর নতুন এন্ট্রি প্রাইস
                 sig.secondsLeft = appState.resolveDurationSec;
                 if (sig.candles && sig.candles.length) {
                   sig.candles.push({
@@ -2200,14 +2216,19 @@
                 showToast(`${sig.pair}: Entering MTG 1 recovery candle...`);
               }
             } else if (sig.phase === 'MTG1') {
-              if (inWin) {
+              const mtgBase = sig.mtgEntryPrice || sig.entryPrice;
+              const inMtgWin = sig.direction === 'CALL'
+                ? sig.livePrice > mtgBase
+                : sig.livePrice < mtgBase;
+
+              if (inMtgWin) {
                 sig.status = 'MTG win';
                 sig.closePrice = sig.livePrice;
-                showToast(`${sig.pair}: MTG win! Logged in History.`);
+                showToast(`${sig.pair}: MTG win! (${sig.closePrice})`);
               } else {
                 sig.status = 'Loss';
                 sig.closePrice = sig.livePrice;
-                showToast(`${sig.pair}: Loss recorded in History.`);
+                showToast(`${sig.pair}: Loss recorded (${sig.closePrice}).`);
               }
             }
           }
@@ -2217,7 +2238,7 @@
           updateActiveSignalStatusUI(sig);
           if (appState.activeTab === 'live') drawQuotexMarketChart(sig);
         }
-      });
+      }
 
       if (changed) {
         saveState();
