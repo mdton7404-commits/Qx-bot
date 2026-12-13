@@ -10,8 +10,8 @@ from pyquotex.stable_api import Quotex
 app = Flask(__name__)
 CORS(app)
 
-QX_EMAIL = os.environ.get("QX_EMAIL", "your_quotex_email@gmail.com")
-QX_PASSWORD = os.environ.get("QX_PASSWORD", "your_quotex_password")
+QX_EMAIL = os.environ.get("QX_EMAIL", "")
+QX_PASSWORD = os.environ.get("QX_PASSWORD", "")
 
 client = Quotex(email=QX_EMAIL, password=QX_PASSWORD)
 is_connected = False
@@ -23,7 +23,8 @@ def bd_time():
 async def ensure_qx():
     global is_connected
     if not is_connected:
-        ok, _ = await client.connect()
+        ok, reason = await client.connect()
+        print("Quotex Connect Status:", ok, reason)
         is_connected = ok
     return is_connected
 
@@ -32,7 +33,19 @@ def to_qx_symbol(pair):
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    html = render_template("index.html")
+    patch = """
+    <script>
+      window.addEventListener('DOMContentLoaded', function() {
+        if (typeof appState !== 'undefined') {
+          appState.remoteApiUrl = window.location.origin;
+          appState.resolveDurationSec = 60;
+        }
+        window.getApiBase = function() { return window.location.origin; };
+      });
+    </script>
+    """
+    return html.replace("</body>", patch + "</body>")
 
 @app.route("/api/auth/verify", methods=["POST"])
 def verify_auth():
@@ -51,11 +64,11 @@ def live_signal():
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     if not loop.run_until_complete(ensure_qx()):
-        return jsonify({"signal": "NO TRADE", "reason": "Quotex লগইন হয়নি! Render-এ QX_EMAIL ও QX_PASSWORD দিন।"})
+        return jsonify({"signal": "NO TRADE", "reason": "Quotex লগইন ব্লক বা ব্যর্থ হয়েছে! Render Logs চেক করুন।"})
 
     candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 20))
     if not candles or len(candles) < 5:
-        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে ক্যান্ডেল ডেটা পাওয়া যাচ্ছে না।"})
+        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে এই পেয়ারের লাইভ ক্যান্ডেল পাওয়া যাচ্ছে না।"})
 
     closes = [c["close"] for c in candles]
     last_c = candles[-1]
