@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 import pytz
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
-from quotexapi.stable_api import Quotex
+from pyquotex.stable_api import Quotex
 
 app = Flask(__name__)
 CORS(app)
