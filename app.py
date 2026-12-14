@@ -7,7 +7,7 @@ import pytz
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
 from pyquotex.stable_api import Quotex
-from pyquotex.http.login import Login
+
 
 app = Flask(__name__)
 CORS(app)
