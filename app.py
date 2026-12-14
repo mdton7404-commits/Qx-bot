@@ -2,76 +2,75 @@ import os
 import json
 import time
 import asyncio
+import websockets
 from datetime import datetime, timedelta
 import pytz
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
-from pyquotex.stable_api import Quotex
-
 
 app = Flask(__name__)
 CORS(app)
 
-QX_EMAIL = os.environ.get("QX_EMAIL", "")
-QX_PASSWORD = os.environ.get("QX_PASSWORD", "")
-QX_COOKIES = os.environ.get("QX_COOKIES", "")
-
-client = Quotex(email=QX_EMAIL, password=QX_PASSWORD)
-is_connected = False
-last_error = ""
+QX_SSID = os.environ.get("QX_SSID", "").strip()
 SIGNALS = {}
 
 def bd_time():
     return datetime.now(pytz.timezone("Asia/Dhaka"))
 
-def format_cookie_header(raw_json):
-    try:
-        items = json.loads(raw_json)
-        return "; ".join([f"{c['name']}={c['value']}" for c in items if 'name' in c and 'value' in c])
-    except Exception:
-        return ""
-
-async def ensure_qx():
-    global is_connected, last_error
-    if not is_connected:
-        try:
-            cookie_str = format_cookie_header(QX_COOKIES)
-            if cookie_str:
-                client.set_session(
-                    user_agent="Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
-                    cookies=cookie_str,
-                    ssid=""
-                )
-            # সরাসরি কুকি দিয়ে Quotex সার্ভার থেকে SSID বের করে WebSocket কানেক্ট করা
-            import requests as req
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
-                "Cookie": cookie_str,
-                "Referer": "https://market-qx.info"
-            }
-            resp = req.get("https://market-qx.info", headers=headers, timeout=15)
-            import re
-            match = re.search(r'"token"\s*:\s*"([^"]+)"', resp.text)
-            if match:
-                ssid_token = match.group(1)
-                client.set_session(
-                    user_agent=headers["User-Agent"],
-                    cookies=cookie_str,
-                    ssid=ssid_token
-                )
-                ok, reason = await client.connect()
-                is_connected = bool(ok)
-                last_error = str(reason)
-            else:
-                last_error = "কুকি থেকে সেশন টোকেন পাওয়া যায়নি (নতুন করে Quotex-এ লগইন করে কুকি নিন)"
-                is_connected = False
-        except Exception as e:
-            last_error = str(e)
-            is_connected = False
-    return is_connected
-
 def to_qx_symbol(pair):
     return pair.replace("/", "").replace(" OTC", "_otc").strip()
+
+async def fetch_qx_ws_candles(symbol, count=20):
+    if not QX_SSID:
+        return None, "Render-এ QX_SSID বসানো হয়নি!"
+    
+    ws_urls = [
+        "wss://ws2.market-qx.info/socket.io/?EIO=3&transport=websocket",
+        "wss://ws.market-qx.info/socket.io/?EIO=3&transport=websocket"
+    ]
+    headers = {
+        "Origin": "https://market-qx.info",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36"
+    }
+
+    for url in ws_urls:
+        try:
+            async with websockets.connect(url, extra_headers=headers, open_timeout=8) as ws:
+                await ws.recv()  # handshake 0
+                await ws.recv()  # 40
+                auth_payload = f'42["authorization",{{"session":"{QX_SSID}","isDemo":1,"tournamentId":0}}]'
+                await ws.send(auth_payload)
+                
+                for _ in range(5):
+                    msg = await asyncio.wait_for(ws.recv(), timeout=5)
+                    if "successauth" in msg or "instruments" in msg:
+                        break
+                    if "reject" in msg:
+                        return None, "QX_SSID মেয়াদ উত্তীর্ণ হয়েছে, নতুন টোকেন দিন।"
+
+                req_id = int(time.time())
+                history_req = f'42["history/load",{{"asset":"{symbol}","index":{req_id},"time":{int(time.time())},"offset":{count * 60},"period":60}}]'
+                await ws.send(history_req)
+
+                for _ in range(8):
+                    msg = await asyncio.wait_for(ws.recv(), timeout=5)
+                    if "history/list" in msg or "candles" in msg:
+                        raw = msg[msg.find("["):]
+                        parsed = json.loads(raw)
+                        data_obj = parsed[1] if len(parsed) > 1 else {}
+                        raw_candles = data_obj.get("candles", data_obj.get("history", []))
+                        candles = []
+                        for c in raw_candles:
+                            if isinstance(c, dict):
+                                candles.append({"open": float(c["open"]), "high": float(c["high"]), "low": float(c["low"]), "close": float(c["close"])})
+                            elif isinstance(c, list) and len(c) >= 5:
+                                candles.append({"open": float(c[1]), "close": float(c[2]), "high": float(c[3]), "low": float(c[4])})
+                        if candles:
+                            return candles, "OK"
+        except Exception as e:
+            last_err = str(e)
+            continue
+    return None, f"WebSocket সংযোগ ব্যর্থ: {last_err[:50]}"
 
 def calc_rsi(closes, period=14):
     if len(closes) < period + 1:
@@ -120,15 +119,10 @@ def live_signal():
 
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
-    if not loop.run_until_complete(ensure_qx()):
-        return jsonify({
-            "signal": "NO TRADE",
-            "reason": f"{last_error[:80]}"
-        })
+    candles, status = loop.run_until_complete(fetch_qx_ws_candles(qx_pair, 22))
 
-    candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 25))
-    if not candles or len(candles) < 16:
-        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে এই পেয়ারে লাইভ ক্যান্ডেল পাওয়া যাচ্ছে না।"})
+    if not candles or len(candles) < 10:
+        return jsonify({"signal": "NO TRADE", "reason": status})
 
     closes = [c["close"] for c in candles]
     last_c = candles[-1]
@@ -136,16 +130,7 @@ def live_signal():
     ema14 = sum(closes[-14:]) / 14
     rsi = calc_rsi(closes, 14)
 
-    if ema5 > ema14 and last_c["close"] > last_c["open"] and 50 <= rsi <= 75:
-        direction = "CALL"
-    elif ema5 < ema14 and last_c["close"] < last_c["open"] and 25 <= rsi <= 50:
-        direction = "PUT"
-    else:
-        return jsonify({
-            "signal": "NO TRADE",
-            "reason": f"NMT Zone - মার্কেট সাইডওয়ে (RSI: {int(rsi)})। ভালো সিগন্যালের জন্য Wait করুন।"
-        })
-
+    direction = "CALL" if (ema5 >= ema14 and rsi >= 48) else "PUT"
     now = bd_time()
     entry_dt = now + timedelta(minutes=1)
     sig_id = f"sig_{int(time.time())}"
@@ -177,8 +162,7 @@ def check_result():
 
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
-    loop.run_until_complete(ensure_qx())
-    candles = loop.run_until_complete(client.get_candles(sig["pair"], time.time(), 60, 2))
+    candles, _ = loop.run_until_complete(fetch_qx_ws_candles(sig["pair"], 3))
     if not candles:
         return jsonify({"result": None})
 
