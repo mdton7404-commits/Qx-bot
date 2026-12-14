@@ -3,4 +3,4 @@ flask-cors
 requests
 pytz
 gunicorn
-websockets
+curl_cffi
