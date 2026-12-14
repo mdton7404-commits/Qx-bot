@@ -1,12 +1,11 @@
 import os
 import json
 import time
-import asyncio
-import websockets
 from datetime import datetime, timedelta
 import pytz
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
+from curl_cffi import requests as cffi_req
 
 app = Flask(__name__)
 CORS(app)
@@ -20,48 +19,51 @@ def bd_time():
 def to_qx_symbol(pair):
     return pair.replace("/", "").replace(" OTC", "_otc").strip()
 
-async def fetch_qx_candles(symbol, count=22):
+def get_qx_candles(symbol, count=22):
     ws_urls = [
         "wss://ws2.market-qx.info/socket.io/?EIO=3&transport=websocket",
         "wss://ws.market-qx.info/socket.io/?EIO=3&transport=websocket"
     ]
     headers = {
         "Origin": "https://market-qx.info",
-        "Cookie": SAVED_COOKIE,
-        "User-Agent": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36"
+        "Cookie": SAVED_COOKIE
     }
-
     last_err = "Timeout"
     for url in ws_urls:
         try:
-            async with websockets.connect(url, additional_headers=headers, open_timeout=8) as ws:
-                await ws.recv()
-                await ws.recv()
-                await ws.send('42["authorization",{"session":"","isDemo":1,"tournamentId":0}]')
-                await asyncio.sleep(0.4)
-                await ws.send(f'42["instruments/update",{{"asset":"{symbol}","period":60}}]')
-                req_id = int(time.time())
-                await ws.send(f'42["history/load",{{"asset":"{symbol}","index":{req_id},"time":{int(time.time())},"offset":{count * 60},"period":60}}]')
+            sess = cffi_req.Session(impersonate="chrome120")
+            ws = sess.ws_connect(url, headers=headers, timeout=10)
+            ws.recv()
+            ws.recv()
+            ws.send('42["authorization",{"session":"","isDemo":1,"tournamentId":0}]')
+            time.sleep(0.4)
+            ws.send(f'42["instruments/update",{{"asset":"{symbol}","period":60}}]')
+            req_id = int(time.time())
+            ws.send(f'42["history/load",{{"asset":"{symbol}","index":{req_id},"time":{int(time.time())},"offset":{count * 60},"period":60}}]')
 
-                for _ in range(15):
-                    msg = await asyncio.wait_for(ws.recv(), timeout=4)
-                    if "history/list" in msg or "candles" in msg:
-                        raw = msg[msg.find("["):]
-                        parsed = json.loads(raw)
-                        data_obj = parsed[1] if len(parsed) > 1 else {}
-                        raw_candles = data_obj.get("candles", data_obj.get("history", []))
-                        candles = []
-                        for c in raw_candles:
-                            if isinstance(c, dict):
-                                candles.append({"open": float(c["open"]), "high": float(c["high"]), "low": float(c["low"]), "close": float(c["close"])})
-                            elif isinstance(c, list) and len(c) >= 5:
-                                candles.append({"open": float(c[1]), "close": float(c[2]), "high": float(c[3]), "low": float(c[4])})
-                        if candles:
-                            return candles, "OK"
+            for _ in range(15):
+                msg, _ = ws.recv(timeout=4)
+                if isinstance(msg, bytes):
+                    msg = msg.decode("utf-8", errors="ignore")
+                if "history/list" in msg or "candles" in msg:
+                    raw = msg[msg.find("["):]
+                    parsed = json.loads(raw)
+                    data_obj = parsed[1] if len(parsed) > 1 else {}
+                    raw_candles = data_obj.get("candles", data_obj.get("history", []))
+                    candles = []
+                    for c in raw_candles:
+                        if isinstance(c, dict):
+                            candles.append({"open": float(c["open"]), "high": float(c["high"]), "low": float(c["low"]), "close": float(c["close"])})
+                        elif isinstance(c, list) and len(c) >= 5:
+                            candles.append({"open": float(c[1]), "close": float(c[2]), "high": float(c[3]), "low": float(c[4])})
+                    ws.close()
+                    if candles:
+                        return candles, "OK"
+            ws.close()
         except Exception as e:
             last_err = str(e)
             continue
-    return None, f"WS ত্রুটি: {last_err[:50]}"
+    return None, f"WS ত্রুটি: {last_err[:55]}"
 
 def calc_rsi(closes, period=14):
     if len(closes) < period + 1:
@@ -107,10 +109,7 @@ def live_signal():
     data = request.json or {}
     pair = data.get("pair", "USD/BDT OTC")
     qx_pair = to_qx_symbol(pair)
-
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    candles, status = loop.run_until_complete(fetch_qx_candles(qx_pair, 22))
+    candles, status = get_qx_candles(qx_pair, 22)
 
     if not candles or len(candles) < 10:
         return jsonify({"signal": "NO TRADE", "reason": status})
@@ -151,9 +150,7 @@ def check_result():
     if not sig:
         return jsonify({"result": None})
 
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    candles, _ = loop.run_until_complete(fetch_qx_candles(sig["pair"], 3))
+    candles, _ = get_qx_candles(sig["pair"], 3)
     if not candles:
         return jsonify({"result": None})
 
