@@ -11,7 +11,7 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-QX_SSID = os.environ.get("QX_SSID", "").strip()
+SAVED_COOKIE = "activeAccount=live; lang=en; laravel_session=eyJpdiI6ImNabGhndXhCOE5NbWp0UnpZdVNOM3c9PSIsInZhbHVlIjoiQitqTmFDdk1XaE9BMGhHV2RkaGdzR0VaWjgreThhSjlsRWUxdjBHcFp5UDNRL3NPdGQyOTN1ZlBDMEJFbW1qSjZqUk5Lc1U2RWluNWJoSXliUWY1Rm82cHpneHQ5aGxWdGxGUExCWStxUGd4ZDIrbGViRjNYVHhsZWtJTDJ1TUYiLCJtYWMiOiI0OTgzMDRjYjM1NzU1M2FkMGM4OGQ0NTY4MDg1NGNiZTExMTE2MGMyYTc5NmYwMTY1YzM3MmZiYTU5MTVjZjRjIiwidGFnIjoiIn0%3D; remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d=eyJpdiI6IkZBd05Cekc5bVVpMEY2S3NLdEc0ckE9PSIsInZhbHVlIjoicEZyMysyUEhBQlJnTE4yVDZpbXdZblJERzRIY0tzQXhVcHBQVDFtOWovUjNnbTR5UG9lbFBHRmZsdXR5TkF5a1pWQnRoZ2lpd2tvcHJrcnJTNkU2bWdRUGF4NGVUNTZFejkycnJBb3pZMmhtdnptQUpodVg3YXdhTVVuMnNIWnFja29xQWhwazJhRTdoYXNzbUtkMCtlUjAwVjZjcndjelJ4NndsZmRVbXZORzA5ZG03aW45cDlhNW8wdzBqYUM0WkF1Z1NUVzVmd1JnNm5YZVpSVjQzVjIveEU2cDlESTNDa0JpcVN5NmhmSGdRZ1RyT1dSTnRQdkVVUkRaTGowTSIsIm1hYyI6IjFjOTJmODFkMDZhZDM5M2EwYTA4ZWUwZDAyZjE3ZjY4MGQ0ZGI0NjA4YjU5NDk3YjhmMjVjMTNlNmUxOWUzMmQiLCJ0YWciOiIifQ%3D%3D"
 SIGNALS = {}
 
 def bd_time():
@@ -20,40 +20,31 @@ def bd_time():
 def to_qx_symbol(pair):
     return pair.replace("/", "").replace(" OTC", "_otc").strip()
 
-async def fetch_qx_ws_candles(symbol, count=20):
-    if not QX_SSID:
-        return None, "Render-এ QX_SSID বসানো হয়নি!"
-    
+async def fetch_qx_candles(symbol, count=22):
     ws_urls = [
         "wss://ws2.market-qx.info/socket.io/?EIO=3&transport=websocket",
         "wss://ws.market-qx.info/socket.io/?EIO=3&transport=websocket"
     ]
     headers = {
         "Origin": "https://market-qx.info",
+        "Cookie": SAVED_COOKIE,
         "User-Agent": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36"
     }
 
+    last_err = "Timeout"
     for url in ws_urls:
         try:
-            async with websockets.connect(url, extra_headers=headers, open_timeout=8) as ws:
-                await ws.recv()  # handshake 0
-                await ws.recv()  # 40
-                auth_payload = f'42["authorization",{{"session":"{QX_SSID}","isDemo":1,"tournamentId":0}}]'
-                await ws.send(auth_payload)
-                
-                for _ in range(5):
-                    msg = await asyncio.wait_for(ws.recv(), timeout=5)
-                    if "successauth" in msg or "instruments" in msg:
-                        break
-                    if "reject" in msg:
-                        return None, "QX_SSID মেয়াদ উত্তীর্ণ হয়েছে, নতুন টোকেন দিন।"
-
+            async with websockets.connect(url, additional_headers=headers, open_timeout=8) as ws:
+                await ws.recv()
+                await ws.recv()
+                await ws.send('42["authorization",{"session":"","isDemo":1,"tournamentId":0}]')
+                await asyncio.sleep(0.4)
+                await ws.send(f'42["instruments/update",{{"asset":"{symbol}","period":60}}]')
                 req_id = int(time.time())
-                history_req = f'42["history/load",{{"asset":"{symbol}","index":{req_id},"time":{int(time.time())},"offset":{count * 60},"period":60}}]'
-                await ws.send(history_req)
+                await ws.send(f'42["history/load",{{"asset":"{symbol}","index":{req_id},"time":{int(time.time())},"offset":{count * 60},"period":60}}]')
 
-                for _ in range(8):
-                    msg = await asyncio.wait_for(ws.recv(), timeout=5)
+                for _ in range(15):
+                    msg = await asyncio.wait_for(ws.recv(), timeout=4)
                     if "history/list" in msg or "candles" in msg:
                         raw = msg[msg.find("["):]
                         parsed = json.loads(raw)
@@ -70,7 +61,7 @@ async def fetch_qx_ws_candles(symbol, count=20):
         except Exception as e:
             last_err = str(e)
             continue
-    return None, f"WebSocket সংযোগ ব্যর্থ: {last_err[:50]}"
+    return None, f"WS ত্রুটি: {last_err[:50]}"
 
 def calc_rsi(closes, period=14):
     if len(closes) < period + 1:
@@ -119,7 +110,7 @@ def live_signal():
 
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
-    candles, status = loop.run_until_complete(fetch_qx_ws_candles(qx_pair, 22))
+    candles, status = loop.run_until_complete(fetch_qx_candles(qx_pair, 22))
 
     if not candles or len(candles) < 10:
         return jsonify({"signal": "NO TRADE", "reason": status})
@@ -162,7 +153,7 @@ def check_result():
 
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
-    candles, _ = loop.run_until_complete(fetch_qx_ws_candles(sig["pair"], 3))
+    candles, _ = loop.run_until_complete(fetch_qx_candles(sig["pair"], 3))
     if not candles:
         return jsonify({"result": None})
 
