@@ -41,10 +41,10 @@ async def ensure_qx():
                     cookies=cookie_str,
                     ssid=""
                 )
-            ok, reason = await client.connect()
-            is_connected = ok
-            last_error = str(reason)
-            print("QX_CONNECT:", ok, last_error)
+            client.api.cookies = cookie_str
+            ok = await client.api.connect(is_demo=False)
+            is_connected = bool(ok)
+            last_error = "Cookie WebSocket connected" if is_connected else "Cookie session expired"
         except Exception as e:
             last_error = str(e)
             is_connected = False
@@ -103,7 +103,7 @@ def live_signal():
     if not loop.run_until_complete(ensure_qx()):
         return jsonify({
             "signal": "NO TRADE",
-            "reason": f"Quotex সেশন কানেক্ট হচ্ছে না: {last_error[:50]}"
+            "reason": f"কুকি সেশন ব্যর্থ: {last_error[:60]}"
         })
 
     candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 25))
@@ -116,9 +116,9 @@ def live_signal():
     ema14 = sum(closes[-14:]) / 14
     rsi = calc_rsi(closes, 14)
 
-    if ema5 > ema14 and last_c["close"] > last_c["open"] and 52 <= rsi <= 72:
+    if ema5 > ema14 and last_c["close"] > last_c["open"] and 50 <= rsi <= 75:
         direction = "CALL"
-    elif ema5 < ema14 and last_c["close"] < last_c["open"] and 28 <= rsi <= 48:
+    elif ema5 < ema14 and last_c["close"] < last_c["open"] and 25 <= rsi <= 50:
         direction = "PUT"
     else:
         return jsonify({
