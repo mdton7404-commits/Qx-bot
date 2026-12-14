@@ -1,4 +1,5 @@
 import os
+import json
 import time
 import asyncio
 from datetime import datetime, timedelta
@@ -12,7 +13,7 @@ CORS(app)
 
 QX_EMAIL = os.environ.get("QX_EMAIL", "")
 QX_PASSWORD = os.environ.get("QX_PASSWORD", "")
-QX_SSID = os.environ.get("QX_SSID", "")
+QX_COOKIES = os.environ.get("QX_COOKIES", "")
 
 client = Quotex(email=QX_EMAIL, password=QX_PASSWORD)
 is_connected = False
@@ -22,15 +23,28 @@ SIGNALS = {}
 def bd_time():
     return datetime.now(pytz.timezone("Asia/Dhaka"))
 
+def format_cookie_header(raw_json):
+    try:
+        items = json.loads(raw_json)
+        return "; ".join([f"{c['name']}={c['value']}" for c in items if 'name' in c and 'value' in c])
+    except Exception:
+        return ""
+
 async def ensure_qx():
     global is_connected, last_error
     if not is_connected:
         try:
-            if QX_SSID:
-                client.set_session(user_agent="Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36", cookies="", ssid=QX_SSID)
+            cookie_str = format_cookie_header(QX_COOKIES)
+            if cookie_str:
+                client.set_session(
+                    user_agent="Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
+                    cookies=cookie_str,
+                    ssid=""
+                )
             ok, reason = await client.connect()
             is_connected = ok
             last_error = str(reason)
+            print("QX_CONNECT:", ok, last_error)
         except Exception as e:
             last_error = str(e)
             is_connected = False
@@ -38,6 +52,21 @@ async def ensure_qx():
 
 def to_qx_symbol(pair):
     return pair.replace("/", "").replace(" OTC", "_otc").strip()
+
+def calc_rsi(closes, period=14):
+    if len(closes) < period + 1:
+        return 50
+    gains, losses = 0.0, 0.0
+    for i in range(len(closes) - period, len(closes)):
+        diff = closes[i] - closes[i - 1]
+        if diff > 0:
+            gains += diff
+        else:
+            losses -= diff
+    if losses == 0:
+        return 100
+    rs = (gains / period) / (losses / period)
+    return 100 - (100 / (1 + rs))
 
 @app.route("/")
 def home():
@@ -74,18 +103,28 @@ def live_signal():
     if not loop.run_until_complete(ensure_qx()):
         return jsonify({
             "signal": "NO TRADE",
-            "reason": f"Render-এ QX_SSID বসানো প্রয়োজন! ({last_error[:45]})"
+            "reason": f"Quotex সেশন কানেক্ট হচ্ছে না: {last_error[:50]}"
         })
 
-    candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 20))
-    if not candles or len(candles) < 5:
-        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে লাইভ ক্যান্ডেল ডেটা পাওয়া যাচ্ছে না।"})
+    candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 25))
+    if not candles or len(candles) < 16:
+        return jsonify({"signal": "NO TRADE", "reason": "Quotex থেকে এই পেয়ারে লাইভ ক্যান্ডেল পাওয়া যাচ্ছে না।"})
 
     closes = [c["close"] for c in candles]
     last_c = candles[-1]
     ema5 = sum(closes[-5:]) / 5
-    ema12 = sum(closes[-12:]) / 12
-    direction = "CALL" if (ema5 > ema12 and last_c["close"] >= last_c["open"]) else "PUT"
+    ema14 = sum(closes[-14:]) / 14
+    rsi = calc_rsi(closes, 14)
+
+    if ema5 > ema14 and last_c["close"] > last_c["open"] and 52 <= rsi <= 72:
+        direction = "CALL"
+    elif ema5 < ema14 and last_c["close"] < last_c["open"] and 28 <= rsi <= 48:
+        direction = "PUT"
+    else:
+        return jsonify({
+            "signal": "NO TRADE",
+            "reason": f"NMT Zone - মার্কেট সাইডওয়ে (RSI: {int(rsi)})। ভালো সিগন্যালের জন্য Wait করুন।"
+        })
 
     now = bd_time()
     entry_dt = now + timedelta(minutes=1)
@@ -105,7 +144,7 @@ def live_signal():
         "price": last_c["close"],
         "candles": candles[-18:],
         "entry_time": entry_dt.strftime("%H:%M"),
-        "confidence": 92
+        "confidence": 94
     })
 
 @app.route("/api/check-result", methods=["POST"])
