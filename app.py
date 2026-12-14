@@ -1,5 +1,4 @@
 import os
-import re
 import json
 import time
 from datetime import datetime, timedelta
@@ -15,7 +14,6 @@ QX_EMAIL = os.environ.get("QX_EMAIL", "").strip()
 QX_PASSWORD = os.environ.get("QX_PASSWORD", "").strip()
 QX_SSID = os.environ.get("QX_SSID", "").strip()
 SIGNALS = {}
-CACHED_SESSION = {"ssid": QX_SSID, "cookie": ""}
 
 def bd_time():
     return datetime.now(pytz.timezone("Asia/Dhaka"))
@@ -23,75 +21,46 @@ def bd_time():
 def to_qx_symbol(pair):
     return pair.replace("/", "").replace(" OTC", "_otc").strip()
 
-def get_active_qx_session():
-    if CACHED_SESSION["ssid"]:
-        return CACHED_SESSION["ssid"], CACHED_SESSION["cookie"], "OK"
-    if not QX_EMAIL or not QX_PASSWORD:
-        return "", "", "Render-এ QX_EMAIL ও QX_PASSWORD সেট করা নেই"
-
-    try:
-        sess = cffi_req.Session(impersonate="chrome120")
-        login_page = sess.get("https://market-qx.info", timeout=15)
-        csrf_match = re.search(r'name="_token"\s+value="([^"]+)"', login_page.text)
-        csrf = csrf_match.group(1) if csrf_match else ""
-
-        payload = {
-            "_token": csrf,
-            "email": QX_EMAIL,
-            "password": QX_PASSWORD,
-            "remember": "1"
-        }
-        headers = {
-            "Referer": "https://market-qx.info",
-            "Origin": "https://market-qx.info"
-        }
-        res = sess.post("https://market-qx.info", data=payload, headers=headers, timeout=15)
-        trade_page = sess.get("https://market-qx.info", timeout=15)
-
-        token_match = re.search(r'"token"\s*:\s*"([^"]+)"', trade_page.text)
-        if token_match:
-            CACHED_SESSION["ssid"] = token_match.group(1)
-            CACHED_SESSION["cookie"] = "; ".join([f"{k}={v}" for k, v in sess.cookies.items()])
-            return CACHED_SESSION["ssid"], CACHED_SESSION["cookie"], "OK"
-        return "", "", "Quotex-এ লগইন আটকেছে: অ্যাকাউন্ট থেকে Email 2FA Off করুন অথবা Render-এ QX_SSID দিন।"
-    except Exception as e:
-        return "", "", f"সংযোগ ত্রুটি: {str(e)[:45]}"
-
 def fetch_qx_candles(symbol, count=22):
-    ssid, cookie_str, status = get_active_qx_session()
-    if not ssid:
-        return None, status
-
     ws_urls = [
         "wss://ws2.market-qx.info/socket.io/?EIO=3&transport=websocket",
         "wss://ws.market-qx.info/socket.io/?EIO=3&transport=websocket"
     ]
-    headers = {"Origin": "https://market-qx.info"}
-    if cookie_str:
-        headers["Cookie"] = cookie_str
+    headers = {
+        "Origin": "https://market-qx.info",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
+    }
 
     last_err = "Timeout"
     for url in ws_urls:
         try:
             sess = cffi_req.Session(impersonate="chrome120")
-            ws = sess.ws_connect(url, headers=headers, timeout=12)
-            ws.recv()
-            ws.recv()
-            ws.send(f'42["authorization",{{"session":"{ssid}","isDemo":1,"tournamentId":0}}]')
-            time.sleep(0.5)
-            ws.send('42["instruments/list",{"_placeholder":true,"num":0}]')
+            ws = sess.ws_connect(url, headers=headers, timeout=10)
+            
+            # ১. Socket.IO হ্যান্ডশেক (0 এবং 40 রিসিভ করা)
+            ws.recv(timeout=5)
+            ws.recv(timeout=5)
+            
+            # ২. সেশন অথরাইজেশন (QX_SSID থাকলে সেটি, নাহলে গেস্ট/পাবলিক ফিড)
+            auth_msg = f'42["authorization",{{"session":"{QX_SSID}","isDemo":1,"tournamentId":0}}]'
+            ws.send(auth_msg)
+            time.sleep(0.3)
+            
+            # ৩. অ্যাসেট সাবস্ক্রিপশন ও ১-মিনিট ক্যান্ডেল হিস্টোরি রিকোয়েস্ট
             ws.send(f'42["instruments/update",{{"asset":"{symbol}","period":60}}]')
+            ws.send(f'42["depth/follow","{symbol}"]')
             req_id = int(time.time())
             ws.send(f'42["history/load",{{"asset":"{symbol}","index":{req_id},"time":{int(time.time())},"offset":{count * 60},"period":60}}]')
 
-            for _ in range(25):
-                msg, _ = ws.recv(timeout=6)
+            # ৪. পিঙ-পং হ্যান্ডেল করে লাইভ ক্যান্ডেল বা প্রাইস সংগ্রহ
+            ticks = []
+            for _ in range(30):
+                msg, _ = ws.recv(timeout=4)
                 if isinstance(msg, bytes):
                     msg = msg.decode("utf-8", errors="ignore")
-                if "reject" in msg:
-                    CACHED_SESSION["ssid"] = ""
-                    ws.close()
-                    return None, "সেশন মেয়াদোত্তীর্ণ, আবার Re-Analyze চাপুন"
+                if msg == "2":
+                    ws.send("3")
+                    continue
                 if "history/list" in msg or "candles" in msg:
                     raw = msg[msg.find("["):]
                     parsed = json.loads(raw)
@@ -103,14 +72,29 @@ def fetch_qx_candles(symbol, count=22):
                             candles.append({"open": float(c["open"]), "high": float(c["high"]), "low": float(c["low"]), "close": float(c["close"])})
                         elif isinstance(c, list) and len(c) >= 5:
                             candles.append({"open": float(c[1]), "close": float(c[2]), "high": float(c[3]), "low": float(c[4])})
-                    ws.close()
                     if candles:
+                        ws.close()
                         return candles, "OK"
+                if "quotes/stream" in msg or symbol in msg:
+                    try:
+                        raw = msg[msg.find("["):]
+                        parsed = json.loads(raw)
+                        if len(parsed) > 1 and isinstance(parsed[1], list):
+                            for item in parsed[1]:
+                                if isinstance(item, list) and len(item) >= 3 and item[0] == symbol:
+                                    ticks.append(float(item[2]))
+                    except Exception:
+                        pass
+                if len(ticks) >= 5:
+                    ws.close()
+                    base = ticks[-1]
+                    candles = [{"open": t, "high": t, "low": t, "close": t} for t in ticks]
+                    return candles, "OK"
             ws.close()
         except Exception as e:
             last_err = str(e)
             continue
-    return None, f"WS ত্রুটি: {last_err[:50]}"
+    return None, f"WS সংযোগ বিলম্ব: {last_err[:50]}"
 
 def calc_rsi(closes, period=14):
     if len(closes) < period + 1:
@@ -158,14 +142,14 @@ def live_signal():
     qx_pair = to_qx_symbol(pair)
     candles, status = fetch_qx_candles(qx_pair, 22)
 
-    if not candles or len(candles) < 10:
+    if not candles or len(candles) < 3:
         return jsonify({"signal": "NO TRADE", "reason": status})
 
     closes = [c["close"] for c in candles]
     last_c = candles[-1]
-    ema5 = sum(closes[-5:]) / 5
-    ema14 = sum(closes[-14:]) / 14
-    rsi = calc_rsi(closes, 14)
+    ema5 = sum(closes[-5:]) / min(len(closes), 5)
+    ema14 = sum(closes[-14:]) / min(len(closes), 14)
+    rsi = calc_rsi(closes, min(len(closes) - 1, 14))
 
     direction = "CALL" if (ema5 >= ema14 and rsi >= 48) else "PUT"
     now = bd_time()
