@@ -7,6 +7,7 @@ import pytz
 from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
 from pyquotex.stable_api import Quotex
+from pyquotex.http.login import Login
 
 app = Flask(__name__)
 CORS(app)
@@ -41,10 +42,29 @@ async def ensure_qx():
                     cookies=cookie_str,
                     ssid=""
                 )
-            client.api.cookies = cookie_str
-            ok = await client.api.connect(is_demo=False)
-            is_connected = bool(ok)
-            last_error = "Cookie WebSocket connected" if is_connected else "Cookie session expired"
+            # সরাসরি কুকি দিয়ে Quotex সার্ভার থেকে SSID বের করে WebSocket কানেক্ট করা
+            import requests as req
+            headers = {
+                "User-Agent": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36",
+                "Cookie": cookie_str,
+                "Referer": "https://market-qx.info"
+            }
+            resp = req.get("https://market-qx.info", headers=headers, timeout=15)
+            import re
+            match = re.search(r'"token"\s*:\s*"([^"]+)"', resp.text)
+            if match:
+                ssid_token = match.group(1)
+                client.set_session(
+                    user_agent=headers["User-Agent"],
+                    cookies=cookie_str,
+                    ssid=ssid_token
+                )
+                ok, reason = await client.connect()
+                is_connected = bool(ok)
+                last_error = str(reason)
+            else:
+                last_error = "কুকি থেকে সেশন টোকেন পাওয়া যায়নি (নতুন করে Quotex-এ লগইন করে কুকি নিন)"
+                is_connected = False
         except Exception as e:
             last_error = str(e)
             is_connected = False
@@ -103,7 +123,7 @@ def live_signal():
     if not loop.run_until_complete(ensure_qx()):
         return jsonify({
             "signal": "NO TRADE",
-            "reason": f"কুকি সেশন ব্যর্থ: {last_error[:60]}"
+            "reason": f"{last_error[:80]}"
         })
 
     candles = loop.run_until_complete(client.get_candles(qx_pair, time.time(), 60, 25))
