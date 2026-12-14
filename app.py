@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import time
 from datetime import datetime, timedelta
@@ -10,8 +11,11 @@ from curl_cffi import requests as cffi_req
 app = Flask(__name__)
 CORS(app)
 
-SAVED_COOKIE = "activeAccount=live; lang=en; laravel_session=eyJpdiI6ImNabGhndXhCOE5NbWp0UnpZdVNOM3c9PSIsInZhbHVlIjoiQitqTmFDdk1XaE9BMGhHV2RkaGdzR0VaWjgreThhSjlsRWUxdjBHcFp5UDNRL3NPdGQyOTN1ZlBDMEJFbW1qSjZqUk5Lc1U2RWluNWJoSXliUWY1Rm82cHpneHQ5aGxWdGxGUExCWStxUGd4ZDIrbGViRjNYVHhsZWtJTDJ1TUYiLCJtYWMiOiI0OTgzMDRjYjM1NzU1M2FkMGM4OGQ0NTY4MDg1NGNiZTExMTE2MGMyYTc5NmYwMTY1YzM3MmZiYTU5MTVjZjRjIiwidGFnIjoiIn0%3D; remember_web_59ba36addc2b2f9401580f014c7f58ea4e30989d=eyJpdiI6IkZBd05Cekc5bVVpMEY2S3NLdEc0ckE9PSIsInZhbHVlIjoicEZyMysyUEhBQlJnTE4yVDZpbXdZblJERzRIY0tzQXhVcHBQVDFtOWovUjNnbTR5UG9lbFBHRmZsdXR5TkF5a1pWQnRoZ2lpd2tvcHJrcnJTNkU2bWdRUGF4NGVUNTZFejkycnJBb3pZMmhtdnptQUpodVg3YXdhTVVuMnNIWnFja29xQWhwazJhRTdoYXNzbUtkMCtlUjAwVjZjcndjelJ4NndsZmRVbXZORzA5ZG03aW45cDlhNW8wdzBqYUM0WkF1Z1NUVzVmd1JnNm5YZVpSVjQzVjIveEU2cDlESTNDa0JpcVN5NmhmSGdRZ1RyT1dSTnRQdkVVUkRaTGowTSIsIm1hYyI6IjFjOTJmODFkMDZhZDM5M2EwYTA4ZWUwZDAyZjE3ZjY4MGQ0ZGI0NjA4YjU5NDk3YjhmMjVjMTNlNmUxOWUzMmQiLCJ0YWciOiIifQ%3D%3D"
+QX_EMAIL = os.environ.get("QX_EMAIL", "").strip()
+QX_PASSWORD = os.environ.get("QX_PASSWORD", "").strip()
+QX_SSID = os.environ.get("QX_SSID", "").strip()
 SIGNALS = {}
+CACHED_SESSION = {"ssid": QX_SSID, "cookie": ""}
 
 def bd_time():
     return datetime.now(pytz.timezone("Asia/Dhaka"))
@@ -19,32 +23,66 @@ def bd_time():
 def to_qx_symbol(pair):
     return pair.replace("/", "").replace(" OTC", "_otc").strip()
 
-def get_qx_candles(symbol, count=22):
+def get_active_qx_session():
+    if CACHED_SESSION["ssid"]:
+        return CACHED_SESSION["ssid"], CACHED_SESSION["cookie"], "OK"
+    if not QX_EMAIL or not QX_PASSWORD:
+        return "", "", "Render-এ QX_EMAIL ও QX_PASSWORD সেট করা নেই"
+
+    try:
+        sess = cffi_req.Session(impersonate="chrome120")
+        login_page = sess.get("https://market-qx.info", timeout=12)
+        csrf_match = re.search(r'name="_token"\s+value="([^"]+)"', login_page.text)
+        csrf = csrf_match.group(1) if csrf_match else ""
+
+        payload = {"_token": csrf, "email": QX_EMAIL, "password": QX_PASSWORD}
+        res = sess.post("https://market-qx.info", data=payload, timeout=12)
+        trade_page = sess.get("https://market-qx.info", timeout=12)
+
+        token_match = re.search(r'"token"\s*:\s*"([^"]+)"', trade_page.text)
+        if token_match:
+            CACHED_SESSION["ssid"] = token_match.group(1)
+            CACHED_SESSION["cookie"] = "; ".join([f"{k}={v}" for k, v in sess.cookies.items()])
+            return CACHED_SESSION["ssid"], CACHED_SESSION["cookie"], "OK"
+        return "", "", "Quotex লগইন ভেরিফিকেশন/OTP আটকেছে (Render-এ নতুন QX_SSID দিন)"
+    except Exception as e:
+        return "", "", f"লগইন ত্রুটি: {str(e)[:45]}"
+
+def fetch_qx_candles(symbol, count=22):
+    ssid, cookie_str, status = get_active_qx_session()
+    if not ssid:
+        return None, status
+
     ws_urls = [
         "wss://ws2.market-qx.info/socket.io/?EIO=3&transport=websocket",
         "wss://ws.market-qx.info/socket.io/?EIO=3&transport=websocket"
     ]
-    headers = {
-        "Origin": "https://market-qx.info",
-        "Cookie": SAVED_COOKIE
-    }
+    headers = {"Origin": "https://market-qx.info"}
+    if cookie_str:
+        headers["Cookie"] = cookie_str
+
     last_err = "Timeout"
     for url in ws_urls:
         try:
             sess = cffi_req.Session(impersonate="chrome120")
-            ws = sess.ws_connect(url, headers=headers, timeout=10)
+            ws = sess.ws_connect(url, headers=headers, timeout=12)
             ws.recv()
             ws.recv()
-            ws.send('42["authorization",{"session":"","isDemo":1,"tournamentId":0}]')
-            time.sleep(0.4)
+            ws.send(f'42["authorization",{{"session":"{ssid}","isDemo":1,"tournamentId":0}}]')
+            time.sleep(0.5)
+            ws.send('42["instruments/list",{"_placeholder":true,"num":0}]')
             ws.send(f'42["instruments/update",{{"asset":"{symbol}","period":60}}]')
             req_id = int(time.time())
             ws.send(f'42["history/load",{{"asset":"{symbol}","index":{req_id},"time":{int(time.time())},"offset":{count * 60},"period":60}}]')
 
-            for _ in range(15):
-                msg, _ = ws.recv(timeout=4)
+            for _ in range(25):
+                msg, _ = ws.recv(timeout=6)
                 if isinstance(msg, bytes):
                     msg = msg.decode("utf-8", errors="ignore")
+                if "reject" in msg:
+                    CACHED_SESSION["ssid"] = ""
+                    ws.close()
+                    return None, "সেশন মেয়াদোত্তীর্ণ, আবার Re-Analyze চাপুন"
                 if "history/list" in msg or "candles" in msg:
                     raw = msg[msg.find("["):]
                     parsed = json.loads(raw)
@@ -63,7 +101,7 @@ def get_qx_candles(symbol, count=22):
         except Exception as e:
             last_err = str(e)
             continue
-    return None, f"WS ত্রুটি: {last_err[:55]}"
+    return None, f"WS ত্রুটি: {last_err[:50]}"
 
 def calc_rsi(closes, period=14):
     if len(closes) < period + 1:
@@ -109,7 +147,7 @@ def live_signal():
     data = request.json or {}
     pair = data.get("pair", "USD/BDT OTC")
     qx_pair = to_qx_symbol(pair)
-    candles, status = get_qx_candles(qx_pair, 22)
+    candles, status = fetch_qx_candles(qx_pair, 22)
 
     if not candles or len(candles) < 10:
         return jsonify({"signal": "NO TRADE", "reason": status})
@@ -120,7 +158,14 @@ def live_signal():
     ema14 = sum(closes[-14:]) / 14
     rsi = calc_rsi(closes, 14)
 
-    direction = "CALL" if (ema5 >= ema14 and rsi >= 48) else "PUT"
+    # ৩-স্টেপ কনফ্লুয়েন্স একুরেট ফিল্টার
+    if ema5 > ema14 and last_c["close"] > last_c["open"] and 50 <= rsi <= 75:
+        direction = "CALL"
+    elif ema5 < ema14 and last_c["close"] < last_c["open"] and 25 <= rsi <= 50:
+        direction = "PUT"
+    else:
+        return jsonify({"signal": "NO TRADE", "reason": f"NMT Zone - মার্কেট সাইডওয়ে (RSI: {int(rsi)})"})
+
     now = bd_time()
     entry_dt = now + timedelta(minutes=1)
     sig_id = f"sig_{int(time.time())}"
@@ -150,7 +195,7 @@ def check_result():
     if not sig:
         return jsonify({"result": None})
 
-    candles, _ = get_qx_candles(sig["pair"], 3)
+    candles, _ = fetch_qx_candles(sig["pair"], 3)
     if not candles:
         return jsonify({"result": None})
 
