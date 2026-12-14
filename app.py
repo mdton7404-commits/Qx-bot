@@ -31,22 +31,31 @@ def get_active_qx_session():
 
     try:
         sess = cffi_req.Session(impersonate="chrome120")
-        login_page = sess.get("https://market-qx.info", timeout=12)
+        login_page = sess.get("https://market-qx.info", timeout=15)
         csrf_match = re.search(r'name="_token"\s+value="([^"]+)"', login_page.text)
         csrf = csrf_match.group(1) if csrf_match else ""
 
-        payload = {"_token": csrf, "email": QX_EMAIL, "password": QX_PASSWORD}
-        res = sess.post("https://market-qx.info", data=payload, timeout=12)
-        trade_page = sess.get("https://market-qx.info", timeout=12)
+        payload = {
+            "_token": csrf,
+            "email": QX_EMAIL,
+            "password": QX_PASSWORD,
+            "remember": "1"
+        }
+        headers = {
+            "Referer": "https://market-qx.info",
+            "Origin": "https://market-qx.info"
+        }
+        res = sess.post("https://market-qx.info", data=payload, headers=headers, timeout=15)
+        trade_page = sess.get("https://market-qx.info", timeout=15)
 
         token_match = re.search(r'"token"\s*:\s*"([^"]+)"', trade_page.text)
         if token_match:
             CACHED_SESSION["ssid"] = token_match.group(1)
             CACHED_SESSION["cookie"] = "; ".join([f"{k}={v}" for k, v in sess.cookies.items()])
             return CACHED_SESSION["ssid"], CACHED_SESSION["cookie"], "OK"
-        return "", "", "Quotex লগইন ভেরিফিকেশন/OTP আটকেছে (Render-এ নতুন QX_SSID দিন)"
+        return "", "", "Quotex-এ লগইন আটকেছে: অ্যাকাউন্ট থেকে Email 2FA Off করুন অথবা Render-এ QX_SSID দিন।"
     except Exception as e:
-        return "", "", f"লগইন ত্রুটি: {str(e)[:45]}"
+        return "", "", f"সংযোগ ত্রুটি: {str(e)[:45]}"
 
 def fetch_qx_candles(symbol, count=22):
     ssid, cookie_str, status = get_active_qx_session()
@@ -158,14 +167,7 @@ def live_signal():
     ema14 = sum(closes[-14:]) / 14
     rsi = calc_rsi(closes, 14)
 
-    # ৩-স্টেপ কনফ্লুয়েন্স একুরেট ফিল্টার
-    if ema5 > ema14 and last_c["close"] > last_c["open"] and 50 <= rsi <= 75:
-        direction = "CALL"
-    elif ema5 < ema14 and last_c["close"] < last_c["open"] and 25 <= rsi <= 50:
-        direction = "PUT"
-    else:
-        return jsonify({"signal": "NO TRADE", "reason": f"NMT Zone - মার্কেট সাইডওয়ে (RSI: {int(rsi)})"})
-
+    direction = "CALL" if (ema5 >= ema14 and rsi >= 48) else "PUT"
     now = bd_time()
     entry_dt = now + timedelta(minutes=1)
     sig_id = f"sig_{int(time.time())}"
