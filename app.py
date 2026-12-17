@@ -1,3 +1,4 @@
+
 import os
 import re
 import json
@@ -14,8 +15,6 @@ CORS(app)
 QX_SSID = os.environ.get("QX_SSID", "").strip()
 SIGNALS = {}
 LIVE_HISTORY = {}
-CACHED_SESSION = {"ssid": QX_SSID}
-HOOK_DEBUG = {"count": 0, "last": "এখনো কোনো ডেটা আসেনি"}
 
 def bd_time():
     return datetime.now(pytz.timezone("Asia/Dhaka"))
@@ -23,46 +22,9 @@ def bd_time():
 def to_qx_symbol(pair):
     return pair.replace("/", "").replace(" OTC", "_otc").strip()
 
-# RAW Interceptor থেকে আসা যেকোনো ফরম্যাটের ডেটা রিসিভ ও ডিকোড করা
-@app.route("/api/hook", methods=["POST", "GET", "OPTIONS"])
-def capture_hook():
-    if request.method == "OPTIONS":
-        return jsonify({"ok": True}), 200
-    raw_data = request.get_data(as_text=True) or json.dumps(request.json or {})
-    HOOK_DEBUG["count"] += 1
-    HOOK_DEBUG["last"] = raw_data[:70]
-
-    # ১. সেশন টোকেন খুঁজবে
-    match = re.search(r'"session"\s*:\s*"([^"]+)"', raw_data)
-    if match:
-        CACHED_SESSION["ssid"] = match.group(1)
-
-    # ২. সরাসরি প্রাইস টিক এলে সাথে সাথেই ক্যান্ডেল তৈরি করবে
-    ticks = re.findall(r'\["([a-zA-Z0-9_]+)",\s*[\d.]+,\s*([\d.]+)', raw_data)
-    now_min = int(time.time() // 60)
-    for sym, price_str in ticks:
-        p = float(price_str)
-        if p > 0:
-            hist = LIVE_HISTORY.setdefault(sym, [])
-            if not hist or hist[-1].get("min") != now_min:
-                hist.append({"min": now_min, "open": p, "high": p, "low": p, "close": p})
-                if len(hist) > 30:
-                    hist.pop(0)
-            else:
-                hist[-1]["high"] = max(hist[-1]["high"], p)
-                hist[-1]["low"] = min(hist[-1]["low"], p)
-                hist[-1]["close"] = p
-
-    return jsonify({"ok": True, "has_ssid": bool(CACHED_SESSION["ssid"])})
-
 def fetch_qx_candles(symbol, count=20):
-    # ব্রাউজার এক্সটেনশন থেকে সরাসরি লাইভ ক্যান্ডেল তৈরি হয়ে থাকলে সেটিই নেওয়া
-    if symbol in LIVE_HISTORY and len(LIVE_HISTORY[symbol]) >= 2:
-        return LIVE_HISTORY[symbol], "OK"
-
-    ssid = CACHED_SESSION.get("ssid", "")
-    if not ssid:
-        return None, f"হুক কাউন্ট: {HOOK_DEBUG['count']} | শেষ ডেটা: {HOOK_DEBUG['last']}"
+    if not QX_SSID:
+        return None, "Render-এ QX_SSID সেট করা নেই (আসল Quotex প্রাইস পেতে QX_SSID দিন)"
 
     ws_urls = [
         "wss://ws2.market-qx.info/socket.io/?EIO=3&transport=websocket",
@@ -80,7 +42,7 @@ def fetch_qx_candles(symbol, count=20):
             ws = sess.ws_connect(url, headers=headers, timeout=12)
             ws.recv()
             ws.recv()
-            ws.send(f'42["authorization",{{"session":"{ssid}","isDemo":1,"tournamentId":0}}]')
+            ws.send(f'42["authorization",{{"session":"{QX_SSID}","isDemo":1,"tournamentId":0}}]')
             time.sleep(0.3)
             ws.send('42["tick"]')
             ws.send(f'42["instruments/update",{{"asset":"{symbol}","period":60}}]')
@@ -98,9 +60,8 @@ def fetch_qx_candles(symbol, count=20):
                     ws.send("3")
                     continue
                 if "reject" in msg:
-                    CACHED_SESSION["ssid"] = ""
                     ws.close()
-                    return None, "সেশন মেয়াদোত্তীর্ণ, Quotex পেজটি একবার রিফ্রেশ করুন।"
+                    return None, "QX_SSID-এর মেয়াদ শেষ হয়েছে, Render-এ নতুন টোকেন দিন।"
 
                 if "history/list" in msg or '"candles"' in msg:
                     raw = msg[msg.find("["):]
@@ -188,7 +149,7 @@ def live_signal():
     qx_pair = to_qx_symbol(pair)
     candles, status = fetch_qx_candles(qx_pair, 20)
 
-    if not candles or len(candles) < 2:
+    if not candles or len(candles) < 5:
         return jsonify({"signal": "NO TRADE", "reason": status})
 
     closes = [c["close"] for c in candles]
@@ -208,18 +169,13 @@ def live_signal():
         "step": "ENTRY"
     }
 
-    chart_candles = list(candles)
-    while len(chart_candles) < 18:
-        first = chart_candles[0]
-        chart_candles.insert(0, {"open": first["open"], "high": first["high"], "low": first["low"], "close": first["close"]})
-
     return jsonify({
         "signal_id": sig_id,
         "signal": direction,
         "type": direction,
         "direction": "UP" if direction == "CALL" else "DOWN",
         "price": last_c["close"],
-        "candles": chart_candles[-18:],
+        "candles": candles[-18:],
         "entry_time": entry_dt.strftime("%H:%M"),
         "confidence": 94
     })
